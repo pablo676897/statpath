@@ -1,4 +1,4 @@
-const CACHE = "statpath-v6";
+const CACHE = "statpath-v7";
 const ASSETS = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "materials/Stats_R_Cheat_Sheet.pdf"];
 
 self.addEventListener("install", e => {

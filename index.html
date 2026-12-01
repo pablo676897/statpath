@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <script>(function(){var t="light";try{t=localStorage.getItem("statpath-theme")||"light";}catch(e){}if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;})();</script>
+<script>(function(){var n=navigator,ios=/iPad|iPhone|iPod/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1),sa=n.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(ios&&sa)document.documentElement.classList.add("ios-pwa");})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false,pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(window.__typeset)window.__typeset();})}};</script>
@@ -161,6 +162,9 @@ textarea.inp{font-size:13px;height:90px;resize:vertical}
 [data-theme=dark] .modal{background:rgba(0,0,0,.65)}
 .themebtn{background:none;border:0;font-size:20px;line-height:1;padding:2px 0 0;cursor:pointer}
 .seg{display:flex;gap:8px}.seg .btn{padding:12px 6px;font-size:14px}
+html.ios-pwa .top{padding-top:calc(12px + var(--iosgap))}
+html.ios-pwa .lesson{padding-top:var(--iosgap)}
+:root{--iosgap:56px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
