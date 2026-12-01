@@ -6,7 +6,7 @@ Duolingo-style app for the IMC Krems course **Statistics and Probability in Comp
 
 ## What's inside
 
-- **Learn**: theory cards with formulas, R code and a video link for every topic, then questions with step-by-step worked solutions. Wrong answers come back until you get them right.
+- **Learn**: theory cards with formulas, R code, a diagram ("Picture it") and a video link for every topic, then questions with step-by-step worked solutions. Wrong answers come back until you get them right.
 - **Practice**: fix your mistakes, mixed review, the 3 practice tests (90 min each, results and full review at the end) and the 2-page [R cheat sheet](materials/Stats_R_Cheat_Sheet.pdf).
 - **Profile**: stats, unit progress, test scores, and a progress code to move your progress to another device.
 
