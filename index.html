@@ -20,16 +20,17 @@
 <style>
 :root{--fg2:#4b4b4b;--bg:#fff;--fg:#3c3c3c;--muted:#777;--line:#e5e5e5;--soft:#f7f7f7;--green:#58cc02;--green-d:#46a302;--red:#ff4b4b;--red-d:#ea2b2b;--blue:#1cb0f6;--blue-d:#1899d6;--gold:#ffc800;--okbg:#d7ffb8;--badbg:#ffdfe0;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);overscroll-behavior-y:none;color:var(--fg);font-family:Nunito,system-ui,sans-serif;font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none;color:var(--fg);font-family:Nunito,system-ui,sans-serif;font-weight:700}
 button{font-family:inherit;font-weight:800;cursor:pointer}
-#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:2px solid var(--line)}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{flex:none;position:relative;z-index:5;background:var(--bg);width:100%;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:2px solid var(--line)}
 .brand{font-weight:900;font-size:20px;color:var(--green);letter-spacing:-.3px}
 .stats{display:flex;gap:14px;font-size:16px}
 .stat{display:flex;align-items:center;gap:4px}
 .stat svg{width:22px;height:22px}
-.main{flex:1;padding:16px 16px 100px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.main{max-width:560px;margin:0 auto;padding:16px 16px 28px}
+.nav{flex:none;position:relative;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 .nav .in{max-width:560px;width:100%;display:flex}
 .nav button{flex:1;background:none;border:0;padding:10px 0 12px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;text-transform:uppercase;letter-spacing:.5px}
 .nav button.on{color:var(--blue)}
@@ -42,7 +43,7 @@ button{font-family:inherit;font-weight:800;cursor:pointer}
 .unit-h small{display:block;opacity:.9;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 .unit-h b{font-size:19px;font-weight:900}
 .unit-h p{margin:2px 0 0;font-size:14px;opacity:.95}
-.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:40px 0 12px}
+.path{display:flex;flex-direction:column;align-items:center;gap:46px;padding:48px 0 12px}
 .node{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
 .node button.circle{width:72px;height:66px;border-radius:50%;border:0;color:#fff;font-size:26px;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .08s}
 .node button.circle:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
@@ -333,10 +334,13 @@ function profileView(){
  return h;
 }
 function render(){
- if(lessonState)return renderLesson();
+ const sc0=document.getElementById("scroller");
+ if(lessonState){if(sc0&&render.lastView==="learn")render.saved=sc0.scrollTop;return renderLesson();}
  const app=$("#app");
+ const keep=sc0&&render.lastView===view?sc0.scrollTop:(!sc0&&view==="learn"&&render.lastView==="learn"?(render.saved||0):0);
  const body=view==="learn"?learnView():view==="practice"?practiceView():profileView();
- app.innerHTML=topbar()+`<div class="main">${body}</div>`+navbar();
+ app.innerHTML=topbar()+`<div class="scroller" id="scroller"><div class="main">${body}</div></div>`+navbar();
+ document.getElementById("scroller").scrollTop=keep;render.lastView=view;
  if(view==="learn"){const c=document.querySelector(".node.cur");if(c&&!render.scrolled){render.scrolled=true;setTimeout(()=>c.scrollIntoView({block:"center"}),50);}}
  typeset();
 }
@@ -499,7 +503,7 @@ function renderLesson(){
 // ---------- events ----------
 document.addEventListener("click",e=>{
  const t=e.target.closest("button,[data-act]");if(!t)return;
- if(t.dataset.nav){view=t.dataset.nav;render();window.scrollTo(0,0);return;}
+ if(t.dataset.nav){view=t.dataset.nav;render();const sc=document.getElementById("scroller");if(sc)sc.scrollTop=0;return;}
  if(t.dataset.lesson){const l=LESSONS.find(x=>x.id===t.dataset.lesson);if(!unlocked(l)){const p=LESSONS[l.idx-1];const m=modal(`<h2 style="margin-top:0">Locked</h2><p style="color:var(--muted);font-weight:600">Finish “${esc(p.title)}” first to unlock this lesson.</p><button class="btn" data-m="x">OK</button><button class="btn ghost" data-m="go">Open it anyway</button>`);m.addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;m.remove();if(b.dataset.m==="go")startLesson(l);});return;}
   const done=S.done[l.id];
   const m=modal(`<div style="color:${l.unit.color};font-size:13px;text-transform:uppercase;letter-spacing:.6px">Unit ${l.ui+1} · Lesson ${l.li+1}</div><h2 style="margin:4px 0 4px">${esc(l.title)}</h2><p style="color:var(--muted);font-weight:600;margin:0 0 8px">${l.theory.length} theory card${l.theory.length>1?"s":""} · ${l.qs.length} questions${done?" · completed":""}<br><span style="font-size:13px">Slides: ${esc(l.slides)}</span></p><button class="btn" data-m="go">${done?"Practice again +XP":"Start lesson"}</button>`);
@@ -547,7 +551,7 @@ setInterval(()=>{if(!lessonState){const h=S.hearts;refreshHearts();if(h!==S.hear
 render();
 initSync();
 (function(){let seen=true;try{seen=!!localStorage.getItem("statpath-news-darkmode");}catch(e){}if(seen)return;
- setTimeout(()=>{const m=modal(`<div class="center"><div style="font-size:46px;line-height:1">🌙</div><h2 style="margin:8px 0 4px">New: dark mode!</h2><p style="color:var(--muted);font-weight:600;margin:0 0 6px">Easier on the eyes for late-night studying. Switch any time with the 🌙 button at the top, or in Profile → Appearance.</p></div><button class="btn blue" data-m="dark">Turn on dark mode</button><button class="btn ghost" data-m="keep">Keep light mode</button>`);
+ setTimeout(()=>{if(lessonState)return;const m=modal(`<div class="center"><div style="font-size:46px;line-height:1">🌙</div><h2 style="margin:8px 0 4px">New: dark mode!</h2><p style="color:var(--muted);font-weight:600;margin:0 0 6px">Easier on the eyes for late-night studying. Switch any time with the 🌙 button at the top, or in Profile → Appearance.</p></div><button class="btn blue" data-m="dark">Turn on dark mode</button><button class="btn ghost" data-m="keep">Keep light mode</button>`);
   const done=()=>{try{localStorage.setItem("statpath-news-darkmode","1");}catch(e){}};
   m.addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(ev.target===m){done();return;}if(!b)return;done();m.remove();if(b.dataset.m==="dark"){setTheme("dark");render();}});},600);
 })();
