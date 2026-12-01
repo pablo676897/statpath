@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatPath — Stats Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident coach — a study tool you open daily, not a toy.
+   IDEA: a trail map of the course: five day-stages of stepping stones ending at the exam gate.
+   PICTURE: the path itself — big round lesson stones that fill in as you finish them.
+   COLOUR and TYPE: white ground, ink #101418, warm yellow #ffd84a for progress/XP only, slate text; Manrope.
+   LAYOUT: sticky stats bar, path in one centred column; lessons and tests open full-width in the same column. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#5b6573,#9aa4b1);
+ --line:light-dark(#e3e7ec,#262d35);--card:light-dark(#f6f7f9,#171d24);--y:#ffd84a;--yink:#101418;
+ --ok:light-dark(#0f7b5c,#4cc59a);--okbg:light-dark(#e4f5ee,#12302a);--bad:light-dark(#c2412d,#ff8a75);--badbg:light-dark(#fbe9e5,#3a1d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:auto;cursor:pointer;background:none;border:0;padding:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:5px 11px;border-radius:999px;background:var(--card);white-space:nowrap}
+.chip b{font-weight:800}
+.chip.y{background:var(--y);color:var(--yink)}
+.save{font-size:12px;color:var(--sub);white-space:nowrap}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:28px 0 6px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:22px;line-height:1.2;margin:0}
+.lead{color:var(--sub);margin:0 0 18px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--y);border-radius:99px;transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.stat{background:var(--card);border-radius:14px;padding:12px 14px}
+.stat .n{font-size:26px;font-weight:800;line-height:1.1}
+.stat .l{font-size:13px;color:var(--sub)}
+/* path */
+.day{margin:34px 0 8px}
+.dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.dayhead .tag{font-weight:800;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 9px;font-size:14px}
+.dayhead small{color:var(--sub);margin-left:auto}
+.path{position:relative;padding:18px 0 4px}
+.stone{display:flex;align-items:center;gap:16px;margin:10px 0;width:fit-content;max-width:100%;background:none;border:0;padding:4px;text-align:left;cursor:pointer;border-radius:18px}
+.stone:focus-visible{outline:3px solid var(--y)}
+.stone .o{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;border:3px solid var(--ink);background:var(--bg);box-shadow:0 5px 0 var(--ink);transition:transform .15s}
+.stone:hover .o{transform:translateY(-2px)}
+.stone.done .o{background:var(--y);color:var(--yink)}
+.stone.lock{opacity:.45}
+.stone.next .o{outline:4px solid var(--y);outline-offset:3px}
+.stone .t{font-weight:700;line-height:1.25}
+.stone .s{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.path .stone:nth-child(4n+2){margin-left:16%}.path .stone:nth-child(4n+3){margin-left:32%}.path .stone:nth-child(4n+4){margin-left:16%}
+@media(max-width:600px){.path .stone:nth-child(4n+2),.path .stone:nth-child(4n+4){margin-left:8%}.path .stone:nth-child(4n+3){margin-left:16%}.stone .o{width:58px;height:58px}}
+.gate{margin:40px 0 60px;border:3px solid var(--ink);border-radius:20px;padding:20px}
+.gate.locked{border-style:dashed}
+.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.tests{grid-template-columns:minmax(0,1fr)}.stat .n{font-size:21px}.stat{padding:10px}}
+.tcard{background:var(--card);border-radius:14px;padding:14px;border:0;text-align:left;cursor:pointer}
+.tcard b{display:block;font-size:17px}.tcard span{font-size:13px;color:var(--sub)}
+/* buttons */
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;box-shadow:0 4px 0 light-dark(#5b6573,#000)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 light-dark(#5b6573,#000)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn.y{background:var(--y);color:var(--yink);border-color:var(--yink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.link{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:var(--sub);font-weight:600}
+/* lesson */
+.lhead{display:flex;align-items:center;gap:12px;margin:18px 0}
+.lhead .meter{flex:1}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:var(--card);font-size:20px;cursor:pointer}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,3vw,26px);margin:0 0 16px}
+.card h2{margin-bottom:10px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
+.meta a{font-weight:700}
+.teach p{margin:.6em 0}.teach ol,.teach ul{padding-left:1.3em}
+.tt{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
+.tt th,.tt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tt th{background:var(--bg)}
+.key{border-left:5px solid var(--y);background:var(--bg);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.key ol{margin:6px 0}
+pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:13.5px;overflow-x:auto;line-height:1.45}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+.q{font-size:19px;font-weight:700;line-height:1.4;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;box-shadow:0 3px 0 var(--line)}
+.opt.sel{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.numin{width:100%;max-width:260px;font-size:20px;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);background:var(--bg)}
+.hint{margin-top:12px}
+.fb{border-radius:18px;padding:18px 20px;margin:0 0 16px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb .v{font-weight:800;font-size:20px;margin:0 0 6px}
+.fb.ok .v{color:var(--ok)}.fb.no .v{color:var(--bad)}
+.steps{margin:8px 0 0;padding-left:1.4em}.steps li{margin:6px 0}
+.steps .eq{display:block;margin:4px 0;overflow-x:auto}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 40px}
+.ask{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ask summary{cursor:pointer;font-weight:700}
+.ask textarea{width:100%;min-height:70px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px;font-size:16px;margin:8px 0;resize:vertical}
+.ans{background:var(--bg);border-radius:12px;padding:12px 14px;white-space:normal;margin-top:8px;overflow-x:auto}
+.ans:empty{display:none}
+.done{text-align:center;padding:30px 0}
+.big{font-size:clamp(44px,9vw,72px);font-weight:800;line-height:1}
+.timer{font-variant-numeric:tabular-nums}
+.tq{border-top:1px solid var(--line);padding:18px 0}
+.tq .n{font-weight:800;color:var(--sub);font-size:14px}
+.res{font-weight:800}
+.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+.hist{font-size:14px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+ <button class="brand" id="home">StatPath</button>
+ <span class="chip y" title="Experience points">⚡ <b id="xp">0</b> XP</span>
+ <span class="chip" title="Days in a row">🔥 <b id="streak">0</b></span>
+ <span class="chip" title="Time until the exam">📅 <b id="cd">–</b></span>
+ <span class="save" id="save">Progress saved in this browser</span>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+<script src="course.js"></script>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<script>
+{
+const C = window.COURSE;
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LESSONS = []; C.days.forEach((d, di) => d.lessons.forEach(l => { l.day = di; LESSONS.push(l); }));
+const LBY = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+const TBY = Object.fromEntries(C.tests.map(t => [t.id, t]));
+
+/* ---------- state & saving ---------- */
+const skipSet = new Set();
+const blank = () => ({v:1, xp:0, lessons:{}, tests:{}, mistakes:{}, days:[], unlockTests:false, updated:0});
+let S = blank();
+try { const raw = localStorage.getItem('statpath'); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch(e) {}
+let dbRef = null, writing = false, pending = false, timer = null;
+function today(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function setSave(t){ $('#save').textContent = t; }
+function save(){
+  S.updated = Date.now();
+  try { localStorage.setItem('statpath', JSON.stringify(S)); } catch(e) {}
+  if (!dbRef) return;
+  clearTimeout(timer); timer = setTimeout(flush, 500);
+}
+async function flush(){
+  if (!dbRef) return;
+  if (writing){ pending = true; return; }
+  writing = true; setSave('Saving…');
+  try { await dbRef.set(JSON.parse(JSON.stringify(S))); setSave('Progress saved to your account'); }
+  catch(e){ setSave(e && e.code === 'quota_exceeded' ? 'Account storage full — saved on this device' : 'Saved on this device (sync failed)'); }
+  writing = false; if (pending){ pending = false; flush(); }
+}
+
+const SAMPLE = null;
+
+function markDay(){ const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 60) S.days = S.days.slice(-60); } }
+function streak(){
+  const set = new Set(S.days); let n = 0; const d = new Date();
+  if (!set.has(today())) d.setDate(d.getDate()-1);
+  for(;;){ const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if (set.has(k)) { n++; d.setDate(d.getDate()-1); } else break; }
+  return n;
+}
+function header(){
+  $('#xp').textContent = S.xp; $('#streak').textContent = streak();
+  const ms = new Date(C.exam) - new Date(); const t0 = new Date(); t0.setHours(0,0,0,0); const e0 = new Date(C.exam); e0.setHours(0,0,0,0); const days = Math.round((e0 - t0)/86400000);
+  $('#cd').textContent = ms <= 0 || days === 0 ? 'Exam day' : days + (days === 1 ? ' day' : ' days') + ' to exam';
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); }
+function typeset(el){ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(()=>{}); else setTimeout(() => typeset(el), 400); }
+
+/* ---------- unlock logic ---------- */
+const isDone = id => !!S.lessons[id];
+function unlocked(i){ return i === 0 || isDone(LESSONS[i-1].id) || isDone(LESSONS[i].id) || skipSet.has(LESSONS[i].id); }
+const allDone = () => LESSONS.every(l => isDone(l.id));
+
+/* ---------- Ask Claude ---------- */
+function askBox(ctxFn, open){
+  const d = document.createElement('details'); d.className = 'ask'; d.hidden = !SAMPLE; if (open) d.open = true;
+  d.innerHTML = '<summary>Ask Claude about this</summary><textarea placeholder="e.g. Why do we divide by n − 1 here?"></textarea><button class="btn ghost" type="button">Ask</button><div class="ans" aria-live="polite"></div>';
+  const ta = d.querySelector('textarea'), b = d.querySelector('button'), out = d.querySelector('.ans');
+  let ctl = null;
+  b.onclick = async () => {
+    const q = ta.value.trim(); if (!q || !SAMPLE) return;
+    if (ctl) ctl.abort(); ctl = new AbortController();
+    b.disabled = true; out.textContent = 'Thinking…';
+    const prompt = 'You are a patient statistics tutor for a first-year university course "Statistics and Probability in Computer Science" (IMC Krems, based on OpenIntro Statistics, R/RStudio used). ' +
+      'Answer the student briefly and clearly. Show calculations as numbered steps, one short sentence per step followed by the equation. Write math in LaTeX using \\( \\) for inline and \\[ \\] for display. Give R code where useful. No markdown headings.\n\nCONTEXT:\n' + ctxFn() + '\n\nSTUDENT QUESTION:\n' + q;
+    try {
+      const r = await SAMPLE(prompt, {signal: ctl.signal, cache:false, onText: ({text}) => { out.textContent = text; }});
+      render(out, r.text);
+    } catch(e) { out.textContent = e && e.code === 'rate_limited' ? 'Too many questions at once — try again in a minute.' : e && e.code === 'not_granted' ? 'Asking Claude is not enabled in this view.' : 'Could not get an answer right now.'; }
+    b.disabled = false;
+  };
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) b.click(); e.stopPropagation(); });
+  return d;
+}
+function render(el, text){
+  let h = esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  h = h.split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+  el.innerHTML = h; typeset(el);
+}
+const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g,' ').trim(); };
+
+/* ---------- HOME ---------- */
+function home(){
+  header();
+  const doneN = LESSONS.filter(l => isDone(l.id)).length;
+  const firstOpen = LESSONS.findIndex(l => !isDone(l.id));
+  const mN = Object.keys(S.mistakes).length;
+  let h = `<h1>Statistics &amp; Probability — exam path</h1>
+  <p class="lead">Five study days, ${LESSONS.length} lessons, then three timed practice tests before Monday's exam.</p>
+  <div class="meter" aria-label="Course progress"><i style="width:${Math.round(doneN/LESSONS.length*100)}%"></i></div>
+  <div class="stats">
+   <div class="stat"><div class="n">${doneN}/${LESSONS.length}</div><div class="l">lessons finished</div></div>
+   <div class="stat"><div class="n">${Object.keys(S.tests).length}/3</div><div class="l">practice tests taken</div></div>
+   <div class="stat"><div class="n">${mN}</div><div class="l">mistakes to review</div></div>
+  </div>
+  <div class="actions" style="margin:12px 0 0">
+   ${firstOpen >= 0 ? `<button class="btn y" data-go="l-${LESSONS[firstOpen].id}">${doneN ? 'Continue' : 'Start'}: ${esc(LESSONS[firstOpen].title)}</button>` : `<button class="btn y" data-go="test-A">Go to practice tests</button>`}
+   ${mN ? `<button class="btn ghost" data-go="mistakes">Review ${mN} mistake${mN>1?'s':''}</button>` : ''}
+  </div>`;
+  C.days.forEach((d, di) => {
+    const ls = d.lessons; const dn = ls.filter(l => isDone(l.id)).length;
+    h += `<section class="day"><div class="dayhead"><span class="tag">Day ${di+1}</span><h2>${esc(d.title)}</h2><small>${esc(d.sub)} · ${dn}/${ls.length}</small></div><div class="path">`;
+    ls.forEach(l => {
+      const i = LESSONS.indexOf(l), done = isDone(l.id), un = unlocked(i), nx = i === firstOpen;
+      const best = done ? S.lessons[l.id].best : null;
+      h += `<button class="stone ${done?'done':''} ${un?'':'lock'} ${nx?'next':''}" data-go="l-${l.id}"><span class="o">${done ? '✓' : un ? esc(l.id.split('-')[1]) : '🔒'}</span><span class="t">${esc(l.title)}<span class="s">${done ? 'Best ' + best + '% first try' : un ? l.qs.length + ' questions' : 'Locked'}</span></span></button>`;
+    });
+    h += `</div></section>`;
+  });
+  const open = allDone() || S.unlockTests;
+  h += `<section class="gate ${open?'':'locked'}"><h2>Final: practice tests</h2>
+   <p class="lead" style="margin:6px 0 0">${open ? 'Exam conditions: 90 minutes, slides and cheat sheet allowed, R open. Answers are shown only after you submit.' : 'Unlocks when every lesson is finished.'}</p>
+   <div class="tests">${C.tests.map(t => { const r = S.tests[t.id]; const best = r ? Math.max(...r.map(x => x.pct)) : null;
+     return `<button class="tcard" data-go="test-${t.id}" ${open?'':'disabled'}><b>${esc(t.title)}</b><span>${t.qs.length} questions${best!==null ? ' · best ' + best + '%' : ''}</span></button>`; }).join('')}</div>
+   ${open ? '' : '<p style="margin:12px 0 0"><button class="link" id="early">Unlock the tests early</button></p>'}
+  </section>`;
+  h += `<p class="hist" style="margin:-30px 0 50px">Progress is stored in this browser only. <button class="link" id="exp">Copy progress code</button> · <button class="link" id="imp">Load progress code</button> · <button class="link" id="rst">Reset</button></p><div id="io"></div>`;
+  app.innerHTML = h;
+  $('#exp').onclick = async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(code); toast('Progress code copied'); } catch(e) { $('#io').innerHTML = '<textarea class="numin" style="max-width:100%;height:90px;font-size:12px" readonly>' + esc(code) + '</textarea>'; } };
+  $('#imp').onclick = () => { $('#io').innerHTML = '<textarea class="numin" id="code" style="max-width:100%;height:90px;font-size:12px" placeholder="Paste your progress code"></textarea><div class="actions"><button class="btn" id="load">Load</button></div>'; $('#load').onclick = () => { try { S = Object.assign(blank(), JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))))); save(); toast('Progress loaded'); home(); } catch(e) { toast('That code is not valid'); } }; };
+  $('#rst').onclick = () => { const b = $('#rst'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to erase all progress'; return; } S = blank(); save(); home(); };
+  const e = $('#early'); if (e) e.onclick = () => { S.unlockTests = true; save(); home(); };
+}
+
+/* ---------- LESSON / MISTAKE SESSION ---------- */
+let L = null;
+function startLesson(id){
+  const l = LBY[id]; if (!l) return go('home');
+  const i = LESSONS.indexOf(l);
+  if (!unlocked(i)) {
+    app.innerHTML = `<div class="card" style="margin-top:24px"><h2>Locked: ${esc(l.title)}</h2><p>Finish the previous lesson first — the course builds step by step.</p><div class="actions"><button class="btn" data-go="home">Back to the path</button><button class="btn ghost" id="jump">Open it anyway</button></div></div>`;
+    $('#jump').onclick = () => { skipSet.add(id); startLearn(l); };
+    return;
+  }
+  startLearn(l);
+}
+function startLearn(l){
+  L = {kind:'lesson', l, queue: l.qs.map((q,i)=>({q, key: l.id+'#'+i, first:true})), firstRight:0, total:l.qs.length, pos:0, xp:0, answered:0};
+  app.innerHTML = `<div class="lhead"><button class="x" data-go="home" aria-label="Close">✕</button><div class="meter"><i style="width:0%"></i></div></div>
+  <div class="card"><h2>${esc(l.title)}</h2>
+   <div class="meta"><span class="chip">Day ${l.day+1}</span><span class="chip">Slides: ${esc(l.slides)}</span><a class="chip" href="${esc(l.video)}" target="_blank" rel="noopener">▶ Watch a video on this</a></div>
+   <div class="teach">${l.teach}</div></div>
+  <div class="actions"><button class="btn y" id="go">Practice — ${l.qs.length} questions</button></div>`;
+  const card = app.querySelector('.card'); card.appendChild(askBox(() => 'Lesson: ' + l.title + '\n' + strip(l.teach), false));
+  typeset(card);
+  $('#go').onclick = () => nextQ();
+}
+function startMistakes(){
+  const keys = Object.keys(S.mistakes);
+  if (!keys.length){ app.innerHTML = `<div class="card done" style="margin-top:24px"><div class="big">0</div><p>No mistakes waiting. Nice.</p><button class="btn" data-go="home">Back to the path</button></div>`; return; }
+  const queue = keys.map(k => { const [src, n] = k.split('#'); const q = (LBY[src] ? LBY[src].qs : TBY[src.slice(2)]?.qs || [])[+n]; return q ? {q, key:k, first:true, src} : null; }).filter(Boolean);
+  L = {kind:'mistakes', l:{title:'Mistakes review', video:'', id:'mistakes'}, queue, firstRight:0, total:queue.length, pos:0, xp:0, answered:0};
+  nextQ();
+}
+function qHTML(q){
+  if (q.t === 'mc') return `<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  return `<input class="numin" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer">`;
+}
+function parseNum(s){
+  s = String(s).trim().replace(',', '.').replace(/[%\s€$]/g,'');
+  const m = s.match(/^(-?[\d.]+)\/([\d.]+)$/); if (m) return +m[1] / +m[2];
+  return s === '' ? NaN : Number(s);
+}
+function checkNum(q, v){ const x = parseNum(v); if (isNaN(x)) return null; const tol = Math.max(q.tol, 1e-9);
+  if (Math.abs(x - q.a) <= tol + 1e-9) return true;
+  if (Math.abs(q.a) <= 1 && Math.abs(x/100 - q.a) <= tol + 1e-9) return true; // typed a percentage
+  return false; }
+function nextQ(){
+  if (!L.queue.length) return finish();
+  const it = L.queue[0], q = it.q; let sel = null;
+  const pct = Math.round(L.answered / (L.total + 0.0001) * 100);
+  app.innerHTML = `<div class="lhead"><button class="x" data-go="home" aria-label="Close">✕</button><div class="meter"><i style="width:${Math.min(pct,100)}%"></i></div></div>
+   <div class="card"><div class="meta"><span class="chip">${esc(L.l.title)}</span>${it.first ? '' : '<span class="chip y">Try again</span>'}</div>
+   <p class="q">${q.q}</p>${qHTML(q)}</div>
+   <div id="fbx"></div>
+   <div class="actions"><button class="btn" id="chk" disabled>Check</button></div>`;
+  const card = app.querySelector('.card'); typeset(card);
+  const chk = $('#chk');
+  if (q.t === 'mc') app.querySelectorAll('.opt').forEach(b => b.onclick = () => { app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; chk.disabled = false; });
+  else { const inp = app.querySelector('.numin'); inp.focus(); inp.oninput = () => { chk.disabled = inp.value.trim() === ''; }; inp.onkeydown = e => { if (e.key === 'Enter' && !chk.disabled) { e.preventDefault(); chk.click(); } }; }
+  chk.onclick = () => {
+    let ok;
+    if (q.t === 'mc') ok = sel === q.a;
+    else { ok = checkNum(q, app.querySelector('.numin').value); if (ok === null) { toast('Type a number, e.g. 0.25 or 1/4'); return; } app.querySelector('.numin').disabled = true; }
+    if (q.t === 'mc') app.querySelectorAll('.opt').forEach(b => { b.disabled = true; const i = +b.dataset.i; if (i === q.a) b.classList.add('right'); else if (i === sel) b.classList.add('wrong'); });
+    L.queue.shift();
+    if (ok) { L.answered++; if (it.first) { L.firstRight++; L.xp += 10; } else L.xp += 5; if (L.kind === 'mistakes') delete S.mistakes[it.key]; }
+    else { S.mistakes[it.key] = 1; L.queue.push(Object.assign({}, it, {first:false})); }
+    save();
+    showFb(q, ok, it);
+  };
+}
+function fbHTML(q, ok){
+  const right = q.t === 'mc' ? q.o[q.a] : String(q.a);
+  return `<div class="fb ${ok?'ok':'no'}"><p class="v">${ok ? 'Correct!' : 'Not quite.'}</p>${ok ? '' : `<p style="margin:0">Correct answer: <b>${right}</b>${q.t==='num' ? ` <span class="hist">(±${q.tol} accepted)</span>` : ''}</p>`}
+   <ol class="steps">${q.ex.map(s => `<li>${s[0]}${s[1] ? `<span class="eq">\\[${s[1]}\\]</span>` : ''}</li>`).join('')}</ol></div>`;
+}
+function showFb(q, ok, it){
+  const box = $('#fbx'); box.innerHTML = fbHTML(q, ok);
+  const fb = box.firstElementChild;
+  const lesson = LBY[it.key.split('#')[0]];
+  if (lesson) { const p = document.createElement('p'); p.style.margin = '10px 0 0'; p.innerHTML = `<a href="${esc(lesson.video)}" target="_blank" rel="noopener">▶ Video on “${esc(lesson.title)}”</a>`; fb.appendChild(p); }
+  fb.appendChild(askBox(() => 'Question: ' + strip(q.q) + (q.t==='mc' ? '\nOptions: ' + q.o.map(strip).join(' | ') : '') + '\nCorrect answer: ' + (q.t==='mc' ? strip(q.o[q.a]) : q.a) + '\nWorked solution: ' + q.ex.map(s => s[0] + (s[1] ? ' ' + s[1] : '')).join(' / ') + '\nThe student answered ' + (ok ? 'correctly' : 'incorrectly') + '.', !ok));
+  typeset(box);
+  const chk = $('#chk'); chk.textContent = 'Continue'; chk.disabled = false; chk.className = ok ? 'btn y' : 'btn';
+  chk.onclick = () => nextQ(); chk.focus();
+}
+function finish(){
+  const pct = Math.round(L.firstRight / L.total * 100);
+  S.xp += L.xp; markDay();
+  if (L.kind === 'lesson') { const prev = S.lessons[L.l.id]; S.lessons[L.l.id] = {best: Math.max(pct, prev ? prev.best : 0), at: Date.now()}; }
+  save(); header();
+  const idx = L.kind === 'lesson' ? LESSONS.indexOf(L.l) : -1; const nxt = idx >= 0 ? LESSONS[idx+1] : null;
+  const dayEnd = nxt && nxt.day !== L.l.day;
+  app.innerHTML = `<div class="done"><p class="lead" style="margin:0">${esc(L.l.title)}${dayEnd ? ` — Day ${L.l.day+1} complete!` : ''}</p>
+   <div class="big">${pct}%</div><p>right on the first try · <b>+${L.xp} XP</b></p>
+   ${pct < 70 && L.kind === 'lesson' ? '<p class="hist">Under 70%: reread the lesson card and redo it before moving on.</p>' : ''}
+   <div class="actions" style="justify-content:center">
+    ${nxt ? `<button class="btn y" data-go="l-${nxt.id}">Next: ${esc(nxt.title)}</button>` : allDone() ? `<button class="btn y" data-go="test-A">Start Practice Test A</button>` : ''}
+    ${L.kind === 'lesson' ? `<button class="btn ghost" data-go="l-${L.l.id}" data-re="1">Redo lesson</button>` : ''}
+    <button class="btn ghost" data-go="home">Back to the path</button></div></div>`;
+}
+
+/* ---------- PRACTICE TEST ---------- */
+let T = null, tick = null;
+function startTest(id){
+  const t = TBY[id]; if (!t) return go('home');
+  if (!(allDone() || S.unlockTests)) { app.innerHTML = `<div class="card" style="margin-top:24px"><h2>${esc(t.title)} is locked</h2><p>Finish all lessons first, or unlock the tests early from the path.</p><button class="btn" data-go="home">Back</button></div>`; return; }
+  const hist = S.tests[id] || [];
+  app.innerHTML = `<div class="card" style="margin-top:24px"><h2>${esc(t.title)}</h2>
+   <p>${t.qs.length} exam-style questions from all chapters. 90 minutes. Use your slides, the cheat sheet, a calculator and RStudio — like the real exam. Answers and worked solutions appear after you submit.</p>
+   ${hist.length ? `<p class="hist">Previous attempts: ${hist.map(h => h.pct + '% (' + new Date(h.at).toLocaleDateString() + ')').join(' · ')}</p>` : ''}
+   <div class="actions"><button class="btn y" id="begin">Start the clock</button><button class="btn ghost" data-go="home">Back</button></div></div>`;
+  $('#begin').onclick = () => runTest(t);
+}
+function runTest(t){
+  T = {t, start: Date.now(), ans: {}};
+  let h = `<div class="lhead"><button class="x" data-go="home" aria-label="Leave test">✕</button><h2 style="flex:1">${esc(t.title)}</h2><span class="chip timer" id="clk">90:00</span></div>`;
+  t.qs.forEach((q, i) => { h += `<div class="tq" data-q="${i}"><div class="n">Question ${i+1} of ${t.qs.length}</div><p class="q">${q.q}</p>${qHTML(q)}</div>`; });
+  h += `<div class="actions"><button class="btn y" id="sub">Submit test</button><span class="hist" id="left"></span></div>`;
+  app.innerHTML = h; typeset(app);
+  app.querySelectorAll('.tq').forEach(el => { const i = +el.dataset.q, q = t.qs[i];
+    if (q.t === 'mc') el.querySelectorAll('.opt').forEach(b => b.onclick = () => { el.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); T.ans[i] = +b.dataset.i; left(); });
+    else el.querySelector('.numin').oninput = e => { T.ans[i] = e.target.value; left(); };
+  });
+  const left = () => { const n = t.qs.length - Object.values(T.ans).filter(v => v !== '' && v !== undefined).length; $('#left').textContent = n ? n + ' unanswered' : 'All answered'; };
+  left();
+  clearInterval(tick); tick = setInterval(() => { const el = $('#clk'); if (!el) return clearInterval(tick); const s = 5400 - Math.floor((Date.now()-T.start)/1000); const a = Math.abs(s);
+    el.textContent = (s < 0 ? '+' : '') + Math.floor(a/60) + ':' + String(a%60).padStart(2,'0'); if (s < 0) el.classList.add('y'); }, 1000);
+  $('#sub').onclick = () => { const n = t.qs.length - Object.keys(T.ans).length; if (n && !$('#sub').dataset.sure) { $('#sub').dataset.sure = 1; $('#sub').textContent = `Submit with ${n} blank?`; return; } grade(); };
+}
+function grade(){
+  clearInterval(tick);
+  const t = T.t; let right = 0; const res = t.qs.map((q, i) => { const a = T.ans[i]; const ok = q.t === 'mc' ? a === q.a : checkNum(q, a ?? '') === true; if (ok) right++; const key = 'T-' + t.id + '#' + i; if (ok) delete S.mistakes[key]; else S.mistakes[key] = 1; return ok; });
+  const pct = Math.round(right / t.qs.length * 100), secs = Math.round((Date.now() - T.start)/1000);
+  (S.tests[t.id] = S.tests[t.id] || []).push({pct, right, at: Date.now(), secs});
+  S.xp += right * 10; markDay(); save(); header();
+  let h = `<div class="done"><p class="lead" style="margin:0">${esc(t.title)} · ${Math.floor(secs/60)} min</p><div class="big">${pct}%</div><p>${right} of ${t.qs.length} correct · <b>+${right*10} XP</b></p>
+   <p class="hist">${pct >= 80 ? 'Exam-ready on this set.' : pct >= 60 ? 'Close. Review the wrong ones below, then do the Mistakes review.' : 'Go back to the lessons behind the wrong answers, then retake.'}</p></div>`;
+  t.qs.forEach((q, i) => { const a = T.ans[i]; const yours = a === undefined || a === '' ? '—' : q.t === 'mc' ? q.o[a] : esc(a);
+    h += `<div class="tq" data-r="${i}"><div class="n">Question ${i+1} · <span class="res ${res[i]?'ok':'no'}">${res[i] ? 'correct' : 'wrong'}</span></div><p class="q">${q.q}</p><p>Your answer: <b>${yours}</b></p>${fbHTML(q, res[i])}</div>`; });
+  const others = C.tests.filter(x => x.id !== t.id);
+  h += `<div class="actions"><button class="btn y" data-go="home">Back to the path</button>${others.map(o => `<button class="btn ghost" data-go="test-${o.id}">${esc(o.title)}</button>`).join('')}<button class="btn ghost" data-go="mistakes">Mistakes review</button></div>`;
+  app.innerHTML = h;
+  app.querySelectorAll('.tq[data-r]').forEach(el => { const q = t.qs[+el.dataset.r]; el.querySelector('.fb').appendChild(askBox(() => 'Practice-test question: ' + strip(q.q) + '\nCorrect answer: ' + (q.t==='mc' ? strip(q.o[q.a]) : q.a) + '\nWorked solution: ' + q.ex.map(s => s[0] + (s[1] ? ' ' + s[1] : '')).join(' / '), false)); });
+  typeset(app); window.scrollTo(0, 0);
+}
+
+/* ---------- routing ---------- */
+function go(h){ if (location.hash === '#' + h) route(); else location.hash = h; }
+function route(){
+  clearInterval(tick); header(); window.scrollTo(0, 0);
+  const h = location.hash.slice(1);
+  if (h.startsWith('l-')) startLesson(h.slice(2));
+  else if (h.startsWith('test-')) startTest(h.slice(5));
+  else if (h === 'mistakes') startMistakes();
+  else home();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) { e.preventDefault(); go(b.dataset.go); } });
+$('#home').onclick = () => go('home');
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
