@@ -1,6 +1,6 @@
 # StatPath
 
-Duolingo-style app for the IMC Krems course **Statistics and Probability in Computer Science** (Chapters 1–8, OpenIntro based, R/RStudio): 5 units, 23 lessons, 138 questions, plus 3 timed practice tests (59 exam-style questions). XP, streaks, hearts, a daily goal and mistake review. Installable as a PWA and works offline.
+Duolingo-style app for the IMC Krems course **Statistics and Probability in Computer Science** (Chapters 1–8, OpenIntro based, R/RStudio): 5 units, 23 lessons, 138 questions, plus 3 timed practice tests (59 exam-style questions). XP, streaks, infinite hearts, a daily goal and mistake review. Installable as a PWA and works offline.
 
 **Open the app:** https://pablo676897.github.io/statpath/
 
