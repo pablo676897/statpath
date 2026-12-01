@@ -2,422 +2,532 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StatPath — Stats Exam Prep</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StatPath – Statistics &amp; Probability</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#58cc02">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StatPath">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false,pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(window.__typeset)window.__typeset();})}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 <style>
-/* VOICE: calm, confident coach — a study tool you open daily, not a toy.
-   IDEA: a trail map of the course: five day-stages of stepping stones ending at the exam gate.
-   PICTURE: the path itself — big round lesson stones that fill in as you finish them.
-   COLOUR and TYPE: white ground, ink #101418, warm yellow #ffd84a for progress/XP only, slate text; Manrope.
-   LAYOUT: sticky stats bar, path in one centred column; lessons and tests open full-width in the same column. */
-:root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#5b6573,#9aa4b1);
- --line:light-dark(#e3e7ec,#262d35);--card:light-dark(#f6f7f9,#171d24);--y:#ffd84a;--yink:#101418;
- --ok:light-dark(#0f7b5c,#4cc59a);--okbg:light-dark(#e4f5ee,#12302a);--bad:light-dark(#c2412d,#ff8a75);--badbg:light-dark(#fbe9e5,#3a1d18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-button,input,textarea{font:inherit;color:inherit}
-a{color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:auto;cursor:pointer;background:none;border:0;padding:0}
-.chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:5px 11px;border-radius:999px;background:var(--card);white-space:nowrap}
-.chip b{font-weight:800}
-.chip.y{background:var(--y);color:var(--yink)}
-.save{font-size:12px;color:var(--sub);white-space:nowrap}
-h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:28px 0 6px;text-wrap:balance;letter-spacing:-.02em}
-h2{font-size:22px;line-height:1.2;margin:0}
-.lead{color:var(--sub);margin:0 0 18px}
-.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--y);border-radius:99px;transition:width .4s}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 8px}
-.stat{background:var(--card);border-radius:14px;padding:12px 14px}
-.stat .n{font-size:26px;font-weight:800;line-height:1.1}
-.stat .l{font-size:13px;color:var(--sub)}
-/* path */
-.day{margin:34px 0 8px}
-.dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
-.dayhead .tag{font-weight:800;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 9px;font-size:14px}
-.dayhead small{color:var(--sub);margin-left:auto}
-.path{position:relative;padding:18px 0 4px}
-.stone{display:flex;align-items:center;gap:16px;margin:10px 0;width:fit-content;max-width:100%;background:none;border:0;padding:4px;text-align:left;cursor:pointer;border-radius:18px}
-.stone:focus-visible{outline:3px solid var(--y)}
-.stone .o{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;border:3px solid var(--ink);background:var(--bg);box-shadow:0 5px 0 var(--ink);transition:transform .15s}
-.stone:hover .o{transform:translateY(-2px)}
-.stone.done .o{background:var(--y);color:var(--yink)}
-.stone.lock{opacity:.45}
-.stone.next .o{outline:4px solid var(--y);outline-offset:3px}
-.stone .t{font-weight:700;line-height:1.25}
-.stone .s{display:block;font-size:13px;color:var(--sub);font-weight:600}
-.path .stone:nth-child(4n+2){margin-left:16%}.path .stone:nth-child(4n+3){margin-left:32%}.path .stone:nth-child(4n+4){margin-left:16%}
-@media(max-width:600px){.path .stone:nth-child(4n+2),.path .stone:nth-child(4n+4){margin-left:8%}.path .stone:nth-child(4n+3){margin-left:16%}.stone .o{width:58px;height:58px}}
-.gate{margin:40px 0 60px;border:3px solid var(--ink);border-radius:20px;padding:20px}
-.gate.locked{border-style:dashed}
-.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-@media(max-width:600px){.tests{grid-template-columns:minmax(0,1fr)}.stat .n{font-size:21px}.stat{padding:10px}}
-.tcard{background:var(--card);border-radius:14px;padding:14px;border:0;text-align:left;cursor:pointer}
-.tcard b{display:block;font-size:17px}.tcard span{font-size:13px;color:var(--sub)}
-/* buttons */
-.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;box-shadow:0 4px 0 light-dark(#5b6573,#000)}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 light-dark(#5b6573,#000)}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
-.btn.y{background:var(--y);color:var(--yink);border-color:var(--yink)}
-.btn:disabled{opacity:.4;cursor:default}
-.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.link{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:var(--sub);font-weight:600}
+:root{--bg:#fff;--fg:#3c3c3c;--muted:#777;--line:#e5e5e5;--soft:#f7f7f7;--green:#58cc02;--green-d:#46a302;--red:#ff4b4b;--red-d:#ea2b2b;--blue:#1cb0f6;--blue-d:#1899d6;--gold:#ffc800;--okbg:#d7ffb8;--badbg:#ffdfe0;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Nunito,system-ui,sans-serif;font-weight:700}
+button{font-family:inherit;font-weight:800;cursor:pointer}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:2px solid var(--line)}
+.brand{font-weight:900;font-size:20px;color:var(--green);letter-spacing:-.3px}
+.stats{display:flex;gap:14px;font-size:16px}
+.stat{display:flex;align-items:center;gap:4px}
+.stat svg{width:22px;height:22px}
+.main{flex:1;padding:16px 16px 100px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.nav .in{max-width:560px;width:100%;display:flex}
+.nav button{flex:1;background:none;border:0;padding:10px 0 12px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;text-transform:uppercase;letter-spacing:.5px}
+.nav button.on{color:var(--blue)}
+.nav svg{width:26px;height:26px}
+.goal{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.goal .bar{flex:1}
+.bar{height:14px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .4s}
+.unit-h{border-radius:16px;color:#fff;padding:14px 16px;margin:22px 0 8px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.unit-h small{display:block;opacity:.9;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.unit-h b{font-size:19px;font-weight:900}
+.unit-h p{margin:2px 0 0;font-size:14px;opacity:.95}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:40px 0 12px}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.node button.circle{width:72px;height:66px;border-radius:50%;border:0;color:#fff;font-size:26px;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .08s}
+.node button.circle:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.node button.circle svg{width:32px;height:32px}
+.node.locked button.circle{background:#e5e5e5!important;box-shadow:0 6px 0 #c9c9c9;color:#afafaf}
+.node .lbl{font-size:13px;color:var(--muted);text-align:center;max-width:160px}
+.node.cur .lbl{color:var(--fg)}
+.crown{position:absolute;top:-6px;right:-10px;background:var(--gold);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;border:2px solid #fff}
+.start-tip{position:absolute;top:-38px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px;color:var(--green);white-space:nowrap;animation:bob 1.4s infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;text-transform:uppercase;letter-spacing:.6px;color:#fff;background:var(--green);box-shadow:0 4px 0 var(--green-d)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #ccc;cursor:default}
+.card{border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:900}
+.card p{margin:0 0 12px;color:var(--muted);font-weight:600}
+h2{font-weight:900;font-size:22px;margin:6px 0 14px}
 /* lesson */
-.lhead{display:flex;align-items:center;gap:12px;margin:18px 0}
-.lhead .meter{flex:1}
-.x{width:44px;height:44px;border-radius:12px;border:0;background:var(--card);font-size:20px;cursor:pointer}
-.card{background:var(--card);border-radius:18px;padding:clamp(16px,3vw,26px);margin:0 0 16px}
-.card h2{margin-bottom:10px}
-.meta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
-.meta a{font-weight:700}
-.teach p{margin:.6em 0}.teach ol,.teach ul{padding-left:1.3em}
-.tt{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
-.tt th,.tt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-.tt th{background:var(--bg)}
-.key{border-left:5px solid var(--y);background:var(--bg);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
-.key ol{margin:6px 0}
-pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:13.5px;overflow-x:auto;line-height:1.45}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-.q{font-size:19px;font-weight:700;line-height:1.4;margin:0 0 16px}
-.opts{display:grid;gap:10px}
-.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;box-shadow:0 3px 0 var(--line)}
-.opt.sel{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.opt.right{border-color:var(--ok);background:var(--okbg)}
-.opt.wrong{border-color:var(--bad);background:var(--badbg)}
-.numin{width:100%;max-width:260px;font-size:20px;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);background:var(--bg)}
-.hint{margin-top:12px}
-.fb{border-radius:18px;padding:18px 20px;margin:0 0 16px}
-.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
-.fb .v{font-weight:800;font-size:20px;margin:0 0 6px}
-.fb.ok .v{color:var(--ok)}.fb.no .v{color:var(--bad)}
-.steps{margin:8px 0 0;padding-left:1.4em}.steps li{margin:6px 0}
-.steps .eq{display:block;margin:4px 0;overflow-x:auto}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 40px}
-.ask{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.ask summary{cursor:pointer;font-weight:700}
-.ask textarea{width:100%;min-height:70px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px;font-size:16px;margin:8px 0;resize:vertical}
-.ans{background:var(--bg);border-radius:12px;padding:12px 14px;white-space:normal;margin-top:8px;overflow-x:auto}
-.ans:empty{display:none}
-.done{text-align:center;padding:30px 0}
-.big{font-size:clamp(44px,9vw,72px);font-weight:800;line-height:1}
-.timer{font-variant-numeric:tabular-nums}
-.tq{border-top:1px solid var(--line);padding:18px 0}
-.tq .n{font-weight:800;color:var(--sub);font-size:14px}
-.res{font-weight:800}
-.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
-.hist{font-size:14px;color:var(--sub)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.lesson{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.lesson .in{max-width:560px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+.lhead{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.x{background:none;border:0;color:#afafaf;font-size:26px;line-height:1;padding:0 4px}
+.lhead .bar{flex:1;height:16px}
+.lhead .bar>i{background:var(--green)}
+.lbody{flex:1;overflow-y:auto;padding:8px 18px 20px}
+.qtype{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--blue);margin-bottom:6px}
+.qtext{font-size:21px;font-weight:800;line-height:1.35;margin:0 0 20px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;color:var(--fg);box-shadow:0 3px 0 var(--line)}
+.opt.sel{border-color:#84d8ff;background:#ddf4ff;color:var(--blue-d);box-shadow:0 3px 0 #84d8ff}
+.opt.ok{border-color:var(--green);background:var(--okbg);color:var(--green-d);box-shadow:0 3px 0 var(--green)}
+.opt.bad{border-color:var(--red);background:var(--badbg);color:var(--red-d);box-shadow:0 3px 0 var(--red);animation:shake .3s}
+.opt.done{opacity:.35;border-color:var(--line);background:var(--soft);box-shadow:none}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.opt.multi{display:flex;align-items:center;gap:12px}.opt .box{flex:none;width:24px;height:24px;border:2px solid currentColor;border-radius:7px;display:grid;place-items:center;font-size:15px;opacity:.8}
+.tf{flex-direction:row}.tf .opt{flex:1;text-align:center;font-size:18px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.match .opt{font-size:14px;padding:12px;min-height:56px;text-align:center;display:flex;align-items:center;justify-content:center}
+.inp{width:100%;font:inherit;font-size:20px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--soft);outline:none}
+.inp:focus{border-color:#84d8ff;background:#fff}
+.unit-note{color:var(--muted);font-size:14px;margin-top:8px}
+.ord-slots{min-height:64px;border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.ord-slots .opt{display:flex;gap:10px;align-items:center}
+.ord-slots .n{background:var(--blue);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;flex:none}
+.ord-pool{display:flex;flex-wrap:wrap;gap:8px}
+.ord-pool .opt{padding:10px 12px;font-size:15px}
+.lfoot{border-top:2px solid var(--line);padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+.lfoot.ok{background:var(--okbg);border-color:transparent}
+.lfoot.bad{background:var(--badbg);border-color:transparent}
+.fb-t{font-size:20px;font-weight:900;margin-bottom:4px}
+.lfoot.ok .fb-t{color:var(--green-d)} .lfoot.bad .fb-t{color:var(--red-d)}
+.fb-a{font-size:15px;margin-bottom:4px}
+.lfoot.bad .fb-a{color:var(--red-d)}
+.fb-e{font-size:14px;color:#4b4b4b;font-weight:600;margin-bottom:12px;max-height:42vh;overflow:auto}
+.theory{background:var(--soft);border-radius:18px;padding:18px;font-size:16px;line-height:1.55;font-weight:600}
+.theory h3{margin:0 0 10px;font-size:20px;font-weight:900;color:var(--fg)}
+.theory b{font-weight:900}
+.tdots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .tdots i.on{background:var(--blue)}
+.center{text-align:center}
+.big{font-size:64px;margin:20px 0 4px}
+.res{display:flex;gap:10px;margin:20px 0}
+.res div{flex:1;border:2px solid var(--gold);border-radius:14px;overflow:hidden}
+.res div:nth-child(2){border-color:var(--green)}
+.res small{display:block;background:var(--gold);color:#fff;padding:4px;font-size:12px;text-transform:uppercase}
+.res div:nth-child(2) small{background:var(--green)}
+.res b{display:block;padding:10px;font-size:22px;font-weight:900}
+.prow{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:10px 0 4px}
+.prow span{color:var(--muted)}
+.ubar .bar>i{background:var(--green)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.statgrid div{border:2px solid var(--line);border-radius:14px;padding:12px}
+.statgrid b{display:block;font-size:22px;font-weight:900}
+.statgrid span{color:var(--muted);font-size:13px}
+.sync{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin:8px 0 16px}
+.dot{width:9px;height:9px;border-radius:50%;background:#ccc}.dot.on{background:var(--green)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:560px;width:100%}
+.modal .sheet .btn{margin-top:10px}
+.hearts-row{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.hearts-row svg{width:30px;height:30px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.7}}
+.steps{margin:6px 0 0;padding-left:1.3em}.steps li{margin:4px 0}.eq{overflow-x:auto;overflow-y:hidden;margin:2px 0}
+.theory p{margin:.5em 0}.theory ol,.theory ul{padding-left:1.3em;margin:.4em 0}
+.theory pre,.lbody pre{background:#3c3c3c;color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;overflow-x:auto;line-height:1.45;font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.tt{border-collapse:collapse;font-size:14px;margin:8px 0;display:block;overflow-x:auto;max-width:100%}
+.tt th,.tt td{border:2px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.tt th{background:#fff}
+.key{border-left:5px solid var(--gold);background:#fff;padding:10px 12px;border-radius:0 12px 12px 0;margin:10px 0}.key ol{margin:4px 0;padding-left:1.2em}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.vid{display:inline-block;margin-top:12px;color:var(--blue);text-decoration:none;font-weight:800}
+.slides{font-size:13px;color:var(--muted);margin-top:6px}
+.tclock{font-size:15px;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;text-align:left;font-weight:600}
+.rv .h{font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}.rv.ok .h{color:var(--green-d)}.rv.bad .h{color:var(--red-d)}
+.rv .qq{font-weight:800;margin-bottom:6px}
+.trophy{background:var(--gold)!important}
+.links a{color:var(--blue);text-decoration:none}
+textarea.inp{font-size:13px;height:90px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap bar">
- <button class="brand" id="home">StatPath</button>
- <span class="chip y" title="Experience points">⚡ <b id="xp">0</b> XP</span>
- <span class="chip" title="Days in a row">🔥 <b id="streak">0</b></span>
- <span class="chip" title="Time until the exam">📅 <b id="cd">–</b></span>
- <span class="save" id="save">Progress saved in this browser</span>
-</div></header>
-<main class="wrap" id="app"></main>
-<div class="toast" id="toast"></div>
-<script src="course.js"></script>
+<div id="app"></div>
 <script>
-window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false}};
+const UNITS = [{"id": "u1", "title": "Data & Summaries", "desc": "Day 1 · Variables, sampling, mean, SD, quartiles, R basics", "color": "#58cc02", "lessons": [{"id": "l1_1", "title": "Data matrices & variable types", "slides": "Chapter_1.pdf", "video": "https://www.youtube.com/results?search_query=types%20of%20variables%20statistics%20categorical%20numerical%20ordinal%20nominal", "theory": [["Data matrices & variable types · 1/2", "<p>We store data in a <b>tidy data matrix<\/b>: each <b>row<\/b> is one observation (a <i>case<\/i>, e.g. one patient), each <b>column<\/b> is one variable.<\/p>\n<table class=\"tt\"><tr><th>Numerical<\/th><th>Categorical<\/th><\/tr>\n<tr><td><b>Continuous<\/b>: any value in a range (height, amount spent)<br><b>Discrete<\/b>: separate countable values (number of items)<\/td>\n<td><b>Nominal<\/b>: no order (eye colour, nationality, zip code, customer ID)<br><b>Ordinal<\/b>: natural order (good / ok / bad)<\/td><\/tr><\/table>\n<p>You can add, subtract and average numerical variables. A zip code is a number, but averaging zip codes makes no sense → <b>categorical<\/b>.<\/p>"], ["Data matrices & variable types · 2/2", "<p><b>Explanatory variable<\/b> \\(x\\) (independent, predictor) is believed to influence the <b>response variable<\/b> \\(y\\) (dependent, outcome). Example: hours of sleep → exam score.<\/p>\n<div class=\"key\">Stent case study: treatment 45/224 = 20% strokes, control 28/227 = 12%. Data organised as one row per patient, columns Group and Outcome.<\/div>"]], "qs": [{"t": "mc", "q": "At a shop register you record the customer's <b>zip code<\/b>. What type of variable is it?", "e": "<ol class=\"steps\"><li>Ask: does arithmetic on it make sense? The average of two zip codes means nothing.<\/li><li>Its categories have no natural order, so it is nominal.<\/li><\/ol>", "o": ["Numerical, discrete", "Numerical, continuous", "Categorical, nominal", "Categorical, ordinal"], "a": 2}, {"t": "mc", "q": "<b>Number of items bought<\/b> is…", "e": "<ol class=\"steps\"><li>It is a count: 0, 1, 2, … with nothing in between, so it is numerical and discrete.<\/li><\/ol>", "o": ["Numerical, discrete", "Numerical, continuous", "Categorical, nominal", "Categorical, ordinal"], "a": 0}, {"t": "mc", "q": "<b>Customer experience<\/b> recorded as good / ok / bad is…", "e": "<ol class=\"steps\"><li>The levels are categories, not numbers.<\/li><li>They have a natural order (bad < ok < good), so it is ordinal.<\/li><\/ol>", "o": ["Numerical, discrete", "Categorical, nominal", "Categorical, ordinal", "Numerical, continuous"], "a": 2}, {"t": "mc", "q": "<b>Amount spent<\/b> (e.g. 35.75 €) is…", "e": "<ol class=\"steps\"><li>It can take (practically) any value in a range, so it is numerical continuous.<\/li><\/ol>", "o": ["Numerical, continuous", "Numerical, discrete", "Categorical, ordinal", "Categorical, nominal"], "a": 0}, {"t": "mc", "q": "In a tidy data matrix, each <b>row<\/b> represents…", "e": "<ol class=\"steps\"><li>Rows = observations/cases (one patient, one customer). Columns = variables.<\/li><\/ol>", "o": ["A variable", "An observation (case)", "A summary statistic", "A level of a factor"], "a": 1}, {"t": "mc", "q": "A study asks whether average hours of sleep affect students' exam scores. The <b>response<\/b> variable is…", "e": "<ol class=\"steps\"><li>The response is the outcome being measured: the exam score.<\/li><li>Hours of sleep is the explanatory variable.<\/li><\/ol>", "o": ["Hours of sleep", "Exam score", "The student", "Both"], "a": 1}]}, {"id": "l1_2", "title": "Populations, samples & sampling methods", "slides": "Chapter_1.pdf", "video": "https://www.youtube.com/results?search_query=stratified%20cluster%20sampling%20simple%20random%20sampling%20explained", "theory": [["Populations, samples & sampling methods · 1/2", "<p><b>Population<\/b>: all members of the group you want a conclusion about (all swordfish in the Atlantic). <b>Sample<\/b>: the subset you actually observe (100 captured swordfish). The sample statistic <i>estimates<\/i> the population parameter.<\/p>\n<p><b>Anecdotal evidence<\/b> (\"my friend's dad…\") is one or two unusual cases: not representative.<\/p>"], ["Populations, samples & sampling methods · 2/2", "<table class=\"tt\"><tr><th>Method<\/th><th>How<\/th><\/tr>\n<tr><td>Simple random<\/td><td>Every case has the same chance of being chosen.<\/td><\/tr>\n<tr><td>Stratified<\/td><td>Split into similar groups (strata), then simple random sample <b>within each<\/b> stratum.<\/td><\/tr>\n<tr><td>Cluster<\/td><td>Split into clusters, randomly pick some clusters, take <b>all<\/b> cases in them.<\/td><\/tr>\n<tr><td>Multistage<\/td><td>Randomly pick clusters, then a random sample <b>inside<\/b> each picked cluster.<\/td><\/tr><\/table>\n<p>Random sampling avoids bias. In an <b>experiment<\/b>, random assignment to treatment/control lets you talk about causation.<\/p>"]], "qs": [{"t": "mc", "q": "A university randomly picks 10 lecture groups and surveys <b>every<\/b> student in those groups. Which method?", "e": "<ol class=\"steps\"><li>Whole groups are picked and everyone inside is surveyed: that is cluster sampling.<\/li><\/ol>", "o": ["Simple random", "Stratified", "Cluster", "Multistage"], "a": 2}, {"t": "mc", "q": "Students are split by study programme and 20 students are randomly chosen <b>from each<\/b> programme. Which method?", "e": "<ol class=\"steps\"><li>Groups = strata, and a random sample is taken within every stratum: stratified sampling.<\/li><\/ol>", "o": ["Simple random", "Stratified", "Cluster", "Multistage"], "a": 1}, {"t": "mc", "q": "10 schools are randomly chosen, then 15 students are randomly selected in each chosen school. Which method?", "e": "<ol class=\"steps\"><li>Stage 1: random clusters (schools). Stage 2: random sample inside each: multistage.<\/li><\/ol>", "o": ["Cluster", "Stratified", "Multistage", "Simple random"], "a": 2}, {"t": "mc", "q": "\"A man on the news got mercury poisoning from swordfish, so mercury in swordfish must be dangerously high.\" This is…", "e": "<ol class=\"steps\"><li>One extraordinary case is not representative of the population: anecdotal evidence.<\/li><\/ol>", "o": ["A simple random sample", "Anecdotal evidence", "A stratified sample", "A controlled experiment"], "a": 1}, {"t": "mc", "q": "Research question: \"Does a new drug reduce deaths in patients with severe heart disease?\" The target population is…", "e": "<ol class=\"steps\"><li>The population is everyone the conclusion should apply to: all patients with severe heart disease.<\/li><li>The trial participants are the sample; one patient is a case.<\/li><\/ol>", "o": ["All patients in the trial", "All patients with severe heart disease", "One patient with severe heart disease", "All hospital patients"], "a": 1}, {"t": "num", "q": "Stent study: 45 of 224 treatment patients had a stroke. What proportion is that? (decimal, 3 d.p.)", "e": "<ol class=\"steps\"><li>Proportion = count / group size.<div class=\"eq\">\\[\\hat p=\\frac{45}{224}=0.201\\]<\/div><\/li><\/ol>", "a": 0.200893, "tol": 0.002}]}, {"id": "l1_3", "title": "Mean, variance & standard deviation", "slides": "Chapter_2.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20variance%20standard%20deviation%20sample%20n-1", "theory": [["Mean, variance & standard deviation · 1/2", "<p><b>Mean<\/b> (centre): \\[\\bar x=\\frac1n\\sum_{i=1}^n x_i\\] \\(\\bar x\\) estimates the population mean \\(\\mu\\).<\/p>\n<p><b>Deviation<\/b> of an observation: \\(x_i-\\bar x\\). Deviations always sum to 0, so we square them.<\/p>\n<p><b>Sample variance<\/b> and <b>standard deviation<\/b>: \\[s^2=\\frac{1}{n-1}\\sum_{i=1}^n(x_i-\\bar x)^2,\\qquad s=\\sqrt{s^2}\\]\nSquaring removes negative signs and makes big deviations count more. \\(s^2, s\\) estimate \\(\\sigma^2, \\sigma\\).<\/p>"], ["Mean, variance & standard deviation · 2/2", "<div class=\"key\"><b>Worked example<\/b> {3, 3, 5, 7, 7}<ol>\n<li>Mean: \\(\\bar x = 25/5 = 5\\)<\/li><li>Deviations: −2, −2, 0, 2, 2<\/li><li>Squares: 4, 4, 0, 4, 4 → sum 16<\/li><li>\\(s^2 = 16/(5-1) = 4\\), so \\(s = 2\\)<\/li><\/ol><\/div>\n<p>Rule of thumb: about 70% of data within 1 SD of the mean, 95% within 2 SD.<\/p>\n<pre>x &lt;- c(3, 3, 5, 7, 7)\nmean(x); var(x); sd(x)   # 5, 4, 2<\/pre>"]], "qs": [{"t": "num", "q": "Mean of \\(x_1=1.5,\\ x_2=7.1,\\ x_3=2.5\\)?", "e": "<ol class=\"steps\"><li>Add the values.<div class=\"eq\">\\[1.5+7.1+2.5=11.1\\]<\/div><\/li><li>Divide by n = 3.<div class=\"eq\">\\[\\bar x=\\frac{11.1}{3}=3.7\\]<\/div><\/li><\/ol>", "a": 3.7, "tol": 0.01}, {"t": "num", "q": "Sample variance of \\(\\{-3,-1,0,2,7\\}\\)?", "e": "<ol class=\"steps\"><li>Mean.<div class=\"eq\">\\[\\bar x=\\frac{-3-1+0+2+7}{5}=1\\]<\/div><\/li><li>Squared deviations.<div class=\"eq\">\\[16+4+1+1+36=58\\]<\/div><\/li><li>Divide by n − 1 = 4.<div class=\"eq\">\\[s^2=\\frac{58}{4}=14.5\\]<\/div><\/li><\/ol>", "a": 14.5, "tol": 0.01}, {"t": "num", "q": "Standard deviation of \\(\\{-3,-1,0,2,7\\}\\)? (2 d.p.)", "e": "<ol class=\"steps\"><li>Take the square root of the variance.<div class=\"eq\">\\[s=\\sqrt{14.5}=3.81\\]<\/div><\/li><\/ol>", "a": 3.807887, "tol": 0.01}, {"t": "num", "q": "Sample variance of \\(\\{2,4,4,6,9\\}\\)?", "e": "<ol class=\"steps\"><li>Mean.<div class=\"eq\">\\[\\bar x=\\frac{25}{5}=5\\]<\/div><\/li><li>Deviations −3, −1, −1, 1, 4; squares.<div class=\"eq\">\\[9+1+1+1+16=28\\]<\/div><\/li><li>Divide by n − 1.<div class=\"eq\">\\[s^2=\\frac{28}{4}=7\\]<\/div><\/li><\/ol>", "a": 7.0, "tol": 0.01}, {"t": "mc", "q": "The sum of the deviations \\(\\sum (x_i-\\bar x)\\) is always…", "e": "<ol class=\"steps\"><li>Positive and negative deviations cancel exactly, by definition of the mean. That is why we square them.<\/li><\/ol>", "o": ["Equal to the variance", "0", "Positive", "Equal to n"], "a": 1}, {"t": "mc", "q": "Which R command gives the sample standard deviation of vector <code>x<\/code>?", "e": "<ol class=\"steps\"><li><code>sd()<\/code> computes s (with n − 1). <code>var()<\/code> gives s². <code>std<\/code> is not base R.<\/li><\/ol>", "o": ["<code>var(x)<\/code>", "<code>sd(x)<\/code>", "<code>sqrt(mean(x))<\/code>", "<code>std(x)<\/code>"], "a": 1}]}, {"id": "l1_4", "title": "Median, quartiles, box plots & shape", "slides": "Chapter_2.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20boxplot%20quantiles%20quartiles%20IQR", "theory": [["Median, quartiles, box plots & shape · 1/2", "<p><b>Median<\/b>: middle of the sorted data (n odd → middle value; n even → average of the two middle values).<\/p>\n<p><b>Quantiles (type 2, as in the slides)<\/b>: sort, compute \\(n\\cdot p\\). Not an integer → take the value at position \\(\\lceil np\\rceil\\). Integer → average positions \\(np\\) and \\(np+1\\).<\/p>\n<p>\\(Q_1\\) = 25%, \\(Q_2\\) = median, \\(Q_3\\) = 75%; \\(\\text{IQR}=Q_3-Q_1\\) = range of the middle 50%.<\/p>\n<p><b>Box plot<\/b>: box from \\(Q_1\\) to \\(Q_3\\), line at median, whiskers to the furthest point within \\(1.5\\cdot\\text{IQR}\\); points beyond = outliers.<\/p>"], ["Median, quartiles, box plots & shape · 2/2", "<p><b>Shape<\/b>: symmetric, right-skewed (long right tail, mean > median), left-skewed (long left tail, mean < median); unimodal / bimodal / multimodal. Median and IQR are <b>robust<\/b> to outliers, mean and SD are not.<\/p>\n<pre>quantile(x, 0.25, type = 2); median(x); IQR(x); boxplot(x); hist(x)<\/pre>"]], "qs": [{"t": "num", "q": "Median of (1, 4, 8, 10)?", "e": "<ol class=\"steps\"><li>n is even, so average the two middle values.<div class=\"eq\">\\[\\frac{4+8}{2}=6\\]<\/div><\/li><\/ol>", "a": 6.0, "tol": 0.001}, {"t": "num", "q": "25% quantile (type 2) of (4, 1, 8, 5, 10)?", "e": "<ol class=\"steps\"><li>Sort the data.<div class=\"eq\">\\[(1,4,5,8,10)\\]<\/div><\/li><li>Compute n·p.<div class=\"eq\">\\[5\\times0.25=1.25\\]<\/div><\/li><li>Not an integer → position ⌈1.25⌉ = 2, the 2nd value.<div class=\"eq\">\\[Q_1=4\\]<\/div><\/li><\/ol>", "a": 4.0, "tol": 0.001}, {"t": "num", "q": "75% quantile (type 2) of (4, 1, 8, 5, 10)?", "e": "<ol class=\"steps\"><li>Sorted: (1, 4, 5, 8, 10). Compute n·p.<div class=\"eq\">\\[5\\times0.75=3.75\\]<\/div><\/li><li>Round up to position 4.<div class=\"eq\">\\[Q_3=8\\]<\/div><\/li><\/ol>", "a": 8.0, "tol": 0.001}, {"t": "num", "q": "\\(Q_1=10\\), \\(Q_3=18\\). Above which value is a point an outlier (upper fence)?", "e": "<ol class=\"steps\"><li>IQR.<div class=\"eq\">\\[18-10=8\\]<\/div><\/li><li>Upper fence.<div class=\"eq\">\\[Q_3+1.5\\cdot\\text{IQR}=18+12=30\\]<\/div><\/li><\/ol>", "a": 30.0, "tol": 0.001}, {"t": "mc", "q": "A distribution has mean 50 and median 40. It is most likely…", "e": "<ol class=\"steps\"><li>The long right tail pulls the mean above the median: right-skewed.<\/li><\/ol>", "o": ["Left-skewed", "Symmetric", "Right-skewed", "Bimodal"], "a": 2}, {"t": "mc", "q": "Which statistic is <b>robust<\/b> to outliers?", "e": "<ol class=\"steps\"><li>The median depends only on the middle position, so one extreme value barely moves it.<\/li><\/ol>", "o": ["Mean", "Standard deviation", "Median", "Range"], "a": 2}]}, {"id": "l1_5", "title": "Categorical data & R basics", "slides": "Chapter_1.pdf + Chapter_2.pdf", "video": "https://www.youtube.com/results?search_query=contingency%20table%20bar%20plot%20mosaic%20plot%20explained", "theory": [["Categorical data & R basics · 1/2", "<p><b>Frequency table<\/b>: count (and %) of each level of one categorical variable → <b>bar plot<\/b> (preferred over pie charts: differences are easier to see).<\/p>\n<p><b>Contingency table<\/b>: counts for two categorical variables → stacked / side-by-side bar plots or a <b>mosaic plot<\/b> (tile areas = counts; uneven splits across columns suggest an <b>association<\/b>).<\/p>\n<table class=\"tt\"><tr><th><\/th><th>MORTGAGE<\/th><th>OWN<\/th><th>RENT<\/th><th>Sum<\/th><\/tr>\n<tr><td>individual<\/td><td>3839<\/td><td>1170<\/td><td>3496<\/td><td>8505<\/td><\/tr><tr><td>joint<\/td><td>950<\/td><td>183<\/td><td>362<\/td><td>1495<\/td><\/tr>\n<tr><td>Sum<\/td><td>4789<\/td><td>1353<\/td><td>3858<\/td><td>10000<\/td><\/tr><\/table>\n<p><b>Scatterplot<\/b>: two numerical variables — look for direction (+/−), linear or not, strength.<\/p>"], ["Categorical data & R basics · 2/2", "<pre>d &lt;- read.csv(\"data/stroke.csv\"); head(d)   # first 6 rows\nt &lt;- table(d$Group, d$Year1_Stroke)          # contingency table\naddmargins(t); t / sum(t)                    # totals, proportions\nbarplot(table(d$Group)); plot(d$x, d$y)\nx &lt;- c(10, 25, 40, 55, 70); y &lt;- c(3, 5, 9, 10, 12)\nx + y    # element-wise: 13 30 49 65 82<\/pre>"]], "qs": [{"t": "num", "q": "Homeownership: 4789 of 10000 applicants have a mortgage. Percentage? (no % sign)", "e": "<ol class=\"steps\"><li>Divide and multiply by 100.<div class=\"eq\">\\[\\frac{4789}{10000}\\times100=47.9\\%\\]<\/div><\/li><\/ol>", "a": 47.89, "tol": 0.05}, {"t": "num", "q": "From the contingency table: what proportion of <b>all<\/b> applicants are joint applications that rent? (4 d.p.)", "e": "<ol class=\"steps\"><li>Joint proportion = cell / grand total.<div class=\"eq\">\\[\\frac{362}{10000}=0.0362\\]<\/div><\/li><\/ol>", "a": 0.0362, "tol": 0.0002}, {"t": "mc", "q": "Why are bar plots usually preferred to pie charts?", "e": "<ol class=\"steps\"><li>Comparing lengths is easier for the eye than comparing angles.<\/li><\/ol>", "o": ["They use less ink", "Group differences are easier to compare", "They show the median", "They work for numerical data"], "a": 1}, {"t": "mc", "q": "In a mosaic plot, the splits look very different across columns. This suggests…", "e": "<ol class=\"steps\"><li>If the variables were unrelated, every column would be split the same way.<\/li><\/ol>", "o": ["The variables are associated", "The variables are independent", "There are outliers", "The data are skewed"], "a": 0}, {"t": "mc", "q": "<code>x &lt;- c(10, 25, 40, 55, 70); y &lt;- c(3, 5, 9, 10, 12)<\/code>. What does <code>x * y<\/code> return?", "e": "<ol class=\"steps\"><li>R works element-wise: 10·3, 25·5, 40·9, 55·10, 70·12.<\/li><\/ol>", "o": ["<code>2000<\/code>", "<code>30 125 360 550 840<\/code>", "<code>13 30 49 65 82<\/code>", "An error"], "a": 1}, {"t": "mc", "q": "Which R function counts the observations in each level of a categorical variable?", "e": "<ol class=\"steps\"><li><code>table(d$var)<\/code> gives counts; with two variables it builds a contingency table.<\/li><\/ol>", "o": ["<code>count()<\/code>", "<code>table()<\/code>", "<code>levels()<\/code>", "<code>summary.cat()<\/code>"], "a": 1}]}]}, {"id": "u2", "title": "Probability", "desc": "Day 2 · Rules, conditional probability, Bayes, E(X)", "color": "#1cb0f6", "lessons": [{"id": "l2_1", "title": "Probability rules", "slides": "Chapter_3.pdf", "video": "https://www.youtube.com/results?search_query=addition%20rule%20probability%20mutually%20exclusive%20events", "theory": [["Probability rules · 1/2", "<p>The <b>probability<\/b> of an outcome is the proportion of times it would occur in infinitely many repetitions. <b>Law of large numbers<\/b>: the observed proportion \\(\\hat p_n\\) converges to \\(p\\).<\/p>\n<p><b>Disjoint<\/b> (mutually exclusive): cannot happen together. Then \\(P(A\\text{ or }B)=P(A)+P(B)\\).<\/p>\n<p><b>General addition rule<\/b>: \\[P(A\\text{ or }B)=P(A)+P(B)-P(A\\text{ and }B)\\]<\/p>\n<p><b>Complement<\/b>: \\(P(A^c)=1-P(A)\\). A <b>probability distribution<\/b> lists disjoint outcomes with probabilities in [0, 1] summing to 1.<\/p>"], ["Probability rules · 2/2", "<div class=\"key\">Deck of 52: \\(P(\\diamondsuit\\text{ or face})=\\frac{13}{52}+\\frac{12}{52}-\\frac{3}{52}=\\frac{22}{52}\\)<\/div>"]], "qs": [{"t": "num", "q": "Fair die: P(1 or 2)? (decimal)", "e": "<ol class=\"steps\"><li>Disjoint outcomes, so add.<div class=\"eq\">\\[\\frac16+\\frac16=\\frac13\\approx0.333\\]<\/div><\/li><\/ol>", "a": 0.333333, "tol": 0.002}, {"t": "num", "q": "Fair die: P(not 2)?", "e": "<ol class=\"steps\"><li>Use the complement.<div class=\"eq\">\\[1-\\frac16=\\frac56\\approx0.833\\]<\/div><\/li><\/ol>", "a": 0.833333, "tol": 0.002}, {"t": "num", "q": "Card deck: P(diamond or face card)? (3 d.p.)", "e": "<ol class=\"steps\"><li>They overlap (3 diamond face cards), so subtract the overlap.<div class=\"eq\">\\[\\frac{13}{52}+\\frac{12}{52}-\\frac{3}{52}=\\frac{22}{52}=0.423\\]<\/div><\/li><\/ol>", "a": 0.423077, "tol": 0.002}, {"t": "num", "q": "\\(P(A)=0.4,\\ P(B)=0.3,\\ P(A\\text{ and }B)=0.1\\). Find \\(P(A\\text{ or }B)\\).", "e": "<ol class=\"steps\"><li>General addition rule.<div class=\"eq\">\\[0.4+0.3-0.1=0.6\\]<\/div><\/li><\/ol>", "a": 0.6, "tol": 0.001}, {"t": "mc", "q": "Rolling a 1 and rolling an odd number are…", "e": "<ol class=\"steps\"><li>Rolling a 1 is also an odd number, so both can happen at once: not disjoint.<\/li><\/ol>", "o": ["Disjoint", "Not disjoint", "Complements", "Independent"], "a": 1}, {"t": "mc", "q": "The law of large numbers says…", "e": "<ol class=\"steps\"><li>With more trials, \\(\\hat p_n\\to p\\). It does NOT say a streak will be 'corrected' soon.<\/li><\/ol>", "o": ["Each outcome balances out after a streak", "The observed proportion approaches the true probability as n grows", "Large samples are always normal", "Probabilities add up to 1"], "a": 1}]}, {"id": "l2_2", "title": "Independence & the multiplication rule", "slides": "Chapter_3.pdf", "video": "https://www.youtube.com/results?search_query=independent%20events%20multiplication%20rule%20probability", "theory": [["Independence & the multiplication rule", "<p>Two processes are <b>independent<\/b> if the outcome of one tells you nothing about the other (die and coin). Then \\[P(A\\text{ and }B)=P(A)\\times P(B)\\]<\/p>\n<p>Equivalent: \\(P(A\\mid B)=P(A)\\).<\/p>\n<div class=\"key\"><b>Trap<\/b>: disjoint ≠ independent. If A and B are disjoint (and both possible), knowing A happened tells you B did <i>not<\/i> → they are dependent.<\/div>\n<p>\"At least one\" problems: use the complement, \\(P(\\text{at least one})=1-P(\\text{none})\\).<\/p>"]], "qs": [{"t": "num", "q": "Two dice: P(both show 2)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Independent dice, so multiply.<div class=\"eq\">\\[\\frac16\\cdot\\frac16=\\frac1{36}=0.0278\\]<\/div><\/li><\/ol>", "a": 0.027778, "tol": 0.0005}, {"t": "num", "q": "Three fair coin flips: P(three heads)?", "e": "<ol class=\"steps\"><li>Multiply three independent probabilities.<div class=\"eq\">\\[0.5^3=0.125\\]<\/div><\/li><\/ol>", "a": 0.125, "tol": 0.001}, {"t": "num", "q": "Roll a die 4 times. P(at least one six)? (4 d.p.)", "e": "<ol class=\"steps\"><li>P(no six in one roll).<div class=\"eq\">\\[\\frac56\\]<\/div><\/li><li>P(no six in four rolls), independent.<div class=\"eq\">\\[\\left(\\frac56\\right)^4=0.4823\\]<\/div><\/li><li>Complement.<div class=\"eq\">\\[1-0.4823=0.5177\\]<\/div><\/li><\/ol>", "a": 0.517747, "tol": 0.001}, {"t": "mc", "q": "A and B are disjoint with P(A) = 0.3 and P(B) = 0.2. Are they independent?", "e": "<ol class=\"steps\"><li>If independent, \\(P(A\\text{ and }B)\\) would be 0.3·0.2 = 0.06.<\/li><li>But disjoint means \\(P(A\\text{ and }B)=0\\ne0.06\\), so they are dependent.<\/li><\/ol>", "o": ["Yes", "No"], "a": 1}, {"t": "mc", "q": "Which pair is <b>not<\/b> independent?", "e": "<ol class=\"steps\"><li>Stock prices are typically not independent: today's price affects tomorrow's.<\/li><\/ol>", "o": ["Rolling a die and flipping a coin", "Two separate dice", "Today's and tomorrow's stock price", "Two randomly chosen people's blood type"], "a": 2}, {"t": "num", "q": "\\(P(A)=0.5,\\ P(B)=0.4\\), A and B independent. \\(P(A\\text{ or }B)\\)?", "e": "<ol class=\"steps\"><li>Independent, so the overlap is the product.<div class=\"eq\">\\[P(A\\text{ and }B)=0.5\\cdot0.4=0.2\\]<\/div><\/li><li>Addition rule.<div class=\"eq\">\\[0.5+0.4-0.2=0.7\\]<\/div><\/li><\/ol>", "a": 0.7, "tol": 0.001}]}, {"id": "l2_3", "title": "Conditional probability & tables", "slides": "Chapter_3.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20conditional%20probability%20contingency%20table", "theory": [["Conditional probability & tables · 1/2", "<table class=\"tt\"><tr><th><\/th><th>Truth: fashion<\/th><th>Truth: not<\/th><th>Total<\/th><\/tr>\n<tr><td>Model: fashion<\/td><td>137<\/td><td>82<\/td><td>219<\/td><\/tr><tr><td>Model: not<\/td><td>112<\/td><td>1491<\/td><td>1603<\/td><\/tr>\n<tr><td>Total<\/td><td>249<\/td><td>1573<\/td><td>1822<\/td><\/tr><\/table>\n<p><b>Marginal<\/b>: one variable, row/column total ÷ grand total: \\(P(\\text{truth}=f)=249/1822\\).<\/p>\n<p><b>Joint<\/b>: one cell ÷ grand total: \\(P(\\text{model}=f\\text{ and truth}=f)=137/1822\\).<\/p>\n<p><b>Conditional<\/b>: \\[P(A\\mid B)=\\frac{P(A\\text{ and }B)}{P(B)}\\] In a table: cell ÷ the total of the <i>given<\/i> row/column: \\(P(\\text{model}=f\\mid\\text{truth}=f)=137/249\\).<\/p>\n<p><b>General multiplication rule<\/b>: \\(P(A\\text{ and }B)=P(A\\mid B)P(B)\\).<\/p>"], ["Conditional probability & tables · 2/2", "<pre>t &lt;- table(d$Region, d$Device)\nt[\"Europe\",\"tablet\"] / sum(t)            # joint\nt[\"Europe\",\"mobile\"] / sum(t[\"Europe\",]) # P(mobile | Europe)<\/pre>"]], "qs": [{"t": "num", "q": "Fashion table: P(truth = fashion)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Column total over grand total.<div class=\"eq\">\\[\\frac{249}{1822}=0.1367\\]<\/div><\/li><\/ol>", "a": 0.136663, "tol": 0.0005}, {"t": "num", "q": "P(model = fashion AND truth = fashion)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Cell over grand total.<div class=\"eq\">\\[\\frac{137}{1822}=0.0752\\]<\/div><\/li><\/ol>", "a": 0.075192, "tol": 0.0005}, {"t": "num", "q": "P(model = fashion | truth = fashion)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Given truth = fashion, use that column total.<div class=\"eq\">\\[\\frac{137}{249}=0.550\\]<\/div><\/li><\/ol>", "a": 0.550201, "tol": 0.002}, {"t": "num", "q": "P(truth = fashion | model = fashion)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Given model = fashion, use that row total.<div class=\"eq\">\\[\\frac{137}{219}=0.626\\]<\/div><\/li><\/ol>", "a": 0.625571, "tol": 0.002}, {"t": "num", "q": "Homeownership table: P(joint | RENT)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Given RENT, divide by the RENT column total.<div class=\"eq\">\\[\\frac{362}{3858}=0.0938\\]<\/div><\/li><\/ol>", "a": 0.093831, "tol": 0.0005}, {"t": "num", "q": "\\(P(A\\text{ and }B)=0.12\\), \\(P(B)=0.3\\). Find \\(P(A\\mid B)\\).", "e": "<ol class=\"steps\"><li>Definition of conditional probability.<div class=\"eq\">\\[\\frac{0.12}{0.3}=0.4\\]<\/div><\/li><\/ol>", "a": 0.4, "tol": 0.001}]}, {"id": "l2_4", "title": "Bayes' theorem & tree diagrams", "slides": "Chapter_3.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20Bayes%20theorem", "theory": [["Bayes' theorem & tree diagrams · 1/2", "<p>Often you know \\(P(B\\mid A)\\) but want \\(P(A\\mid B)\\). <b>Tree diagram<\/b>: first branches \\(P(A_i)\\), second branches \\(P(B\\mid A_i)\\); multiply along a path for the joint probability.<\/p>\n<p><b>Bayes' theorem<\/b>: \\[P(A_1\\mid B)=\\frac{P(B\\mid A_1)P(A_1)}{P(B\\mid A_1)P(A_1)+\\dots+P(B\\mid A_k)P(A_k)}\\] Numerator = joint \\(P(A_1\\text{ and }B)\\); denominator = total \\(P(B)\\).<\/p>"], ["Bayes' theorem & tree diagrams · 2/2", "<div class=\"key\"><b>Garage<\/b>: academic 35% (full 25%), sport 20% (full 70%), none 45% (full 5%).<ol>\n<li>Joint paths: 0.0875, 0.14, 0.0225<\/li><li>\\(P(\\text{full})=0.25\\)<\/li><li>\\(P(\\text{sport}\\mid\\text{full})=0.14/0.25=0.56\\)<\/li><\/ol><\/div>"]], "qs": [{"t": "num", "q": "Garage example: P(garage full)? ", "e": "<ol class=\"steps\"><li>Add the three 'full' paths.<div class=\"eq\">\\[0.35(0.25)+0.2(0.7)+0.45(0.05)=0.0875+0.14+0.0225=0.25\\]<\/div><\/li><\/ol>", "a": 0.25, "tol": 0.001}, {"t": "num", "q": "Garage example: P(sporting event | garage full)?", "e": "<ol class=\"steps\"><li>Joint of sport and full.<div class=\"eq\">\\[0.2\\times0.7=0.14\\]<\/div><\/li><li>Divide by P(full).<div class=\"eq\">\\[\\frac{0.14}{0.25}=0.56\\]<\/div><\/li><\/ol>", "a": 0.56, "tol": 0.002}, {"t": "num", "q": "Garage example: P(no event | garage full)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Joint path.<div class=\"eq\">\\[0.45\\times0.05=0.0225\\]<\/div><\/li><li>Divide by P(full).<div class=\"eq\">\\[\\frac{0.0225}{0.25}=0.09\\]<\/div><\/li><\/ol>", "a": 0.09, "tol": 0.002}, {"t": "num", "q": "P(midterm A and final A) = 0.0611, P(midterm other and final A) = 0.0957. Find P(midterm A | final A). (4 d.p.)", "e": "<ol class=\"steps\"><li>P(final A) = sum of both paths.<div class=\"eq\">\\[0.0611+0.0957=0.1568\\]<\/div><\/li><li>Divide.<div class=\"eq\">\\[\\frac{0.0611}{0.1568}=0.3897\\]<\/div><\/li><\/ol>", "a": 0.389668, "tol": 0.0005}, {"t": "num", "q": "A disease affects 1%. A test detects 95% of sick people and gives a false positive for 5% of healthy people. P(sick | positive)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Sick and positive.<div class=\"eq\">\\[0.01\\times0.95=0.0095\\]<\/div><\/li><li>Healthy and positive.<div class=\"eq\">\\[0.99\\times0.05=0.0495\\]<\/div><\/li><li>Bayes.<div class=\"eq\">\\[\\frac{0.0095}{0.0095+0.0495}=0.161\\]<\/div><\/li><\/ol>", "a": 0.161017, "tol": 0.002}, {"t": "mc", "q": "In Bayes' theorem, the denominator equals…", "e": "<ol class=\"steps\"><li>Summing \\(P(B\\mid A_i)P(A_i)\\) over all disjoint \\(A_i\\) gives \\(P(B)\\).<\/li><\/ol>", "o": ["P(A₁)", "P(B | A₁)", "The total probability P(B)", "1"], "a": 2}]}, {"id": "l2_5", "title": "Random variables: E(X) and Var(X)", "slides": "Chapter_3.pdf", "video": "https://www.youtube.com/results?search_query=expected%20value%20variance%20discrete%20random%20variable", "theory": [["Random variables: E(X) and Var(X)", "<p>A <b>random variable<\/b> \\(X\\) is a numerical outcome of a random process.<\/p>\n\\[E(X)=\\sum x_iP(X=x_i)\\qquad \\mathrm{Var}(X)=\\sum (x_i-E(X))^2P(X=x_i)\\qquad \\sigma=\\sqrt{\\mathrm{Var}(X)}\\]\n<p><b>Linear combination<\/b> \\(W=aX+bY\\): \\(E(W)=aE(X)+bE(Y)\\) (always true).<\/p>\n<div class=\"key\"><b>Bookstore<\/b>: \\$0 (20%), \\$137 (55%), \\$170 (25%): \\(E(X)=0+75.35+42.5=117.85\\).<br>Commute: 18 min/day → \\(E(\\text{week})=5\\times18=90\\) min.<\/div>\n<p>Continuous variables have a <b>density<\/b>: area under the curve = probability, total area 1, \\(P(X=x)=0\\) for an exact value.<\/p>"]], "qs": [{"t": "num", "q": "Bookstore: E(X) in dollars?", "e": "<ol class=\"steps\"><li>Weight each value by its probability.<div class=\"eq\">\\[0(0.2)+137(0.55)+170(0.25)=117.85\\]<\/div><\/li><\/ol>", "a": 117.85, "tol": 0.01}, {"t": "num", "q": "Bookstore: standard deviation of X in dollars? (2 d.p.)", "e": "<ol class=\"steps\"><li>Squared deviations × probabilities.<div class=\"eq\">\\[(0-117.85)^2(0.2)+(137-117.85)^2(0.55)+(170-117.85)^2(0.25)\\]<\/div><\/li><li>Add them.<div class=\"eq\">\\[=2777.7+201.7+679.9=3659.3\\]<\/div><\/li><li>Square root.<div class=\"eq\">\\[\\sigma=\\sqrt{3659.3}=60.49\\]<\/div><\/li><\/ol>", "a": 60.492376, "tol": 0.05}, {"t": "num", "q": "John commutes 18 minutes on average per day. Expected total for a 5-day week?", "e": "<ol class=\"steps\"><li>Expectations add.<div class=\"eq\">\\[5\\times18=90\\]<\/div><\/li><\/ol>", "a": 90.0, "tol": 0.01}, {"t": "num", "q": "\\(E(X)=4,\\ E(Y)=1\\). Find \\(E(2X+3Y)\\).", "e": "<ol class=\"steps\"><li>Linearity of expectation.<div class=\"eq\">\\[2(4)+3(1)=11\\]<\/div><\/li><\/ol>", "a": 11.0, "tol": 0.01}, {"t": "num", "q": "A game: win 10 € with probability 0.2, otherwise lose 3 €. Expected gain per game?", "e": "<ol class=\"steps\"><li>Sum value × probability.<div class=\"eq\">\\[10(0.2)+(-3)(0.8)=2-2.4=-0.4\\]<\/div><\/li><\/ol>", "a": -0.4, "tol": 0.01}, {"t": "mc", "q": "For a continuous variable (e.g. height), P(height = exactly 180 cm) is…", "e": "<ol class=\"steps\"><li>Probability is area; a single point has no width, so its area is 0.<\/li><\/ol>", "o": ["The bar height at 180", "0", "Equal to the pdf value at 180", "1/n"], "a": 1}]}]}, {"id": "u3", "title": "Distributions", "desc": "Day 3 · Normal, binomial, geometric, Poisson, d/p/q/r", "color": "#ce82ff", "lessons": [{"id": "l3_1", "title": "Normal distribution & Z-scores", "slides": "Chapter_4.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20normal%20distribution%20z%20score", "theory": [["Normal distribution & Z-scores", "<p>\\(N(\\mu,\\sigma)\\): symmetric, unimodal, bell-shaped. \\(\\mu\\) = position of the peak, \\(\\sigma\\) = spread. Standard normal: \\(N(0,1)\\).<\/p>\n<p><b>Z-score<\/b>: how many SDs \\(x\\) is from the mean: \\[z=\\frac{x-\\mu}{\\sigma}\\] Positive = above the mean; \\(|z|\\) measures how unusual.<\/p>\n<p><b>68–95–99.7 rule<\/b>: within 1, 2, 3 SDs of the mean.<\/p>\n<div class=\"key\">SAT \\(N(1100,200)\\), ACT \\(N(21,6)\\). Ann 1300 → \\(z=1\\). Tom 24 → \\(z=0.5\\). Ann did better and is more unusual.<\/div>"]], "qs": [{"t": "num", "q": "Ann scored 1300 on the SAT, N(1100, 200). Her Z-score?", "e": "<ol class=\"steps\"><li>Apply the formula.<div class=\"eq\">\\[z=\\frac{1300-1100}{200}=1\\]<\/div><\/li><\/ol>", "a": 1.0, "tol": 0.001}, {"t": "num", "q": "Tom scored 24 on the ACT, N(21, 6). His Z-score?", "e": "<ol class=\"steps\"><li>Apply the formula.<div class=\"eq\">\\[z=\\frac{24-21}{6}=0.5\\]<\/div><\/li><\/ol>", "a": 0.5, "tol": 0.001}, {"t": "num", "q": "Session duration ~ N(45, 12). Z-score of a 60 s session?", "e": "<ol class=\"steps\"><li>Apply the formula.<div class=\"eq\">\\[z=\\frac{60-45}{12}=1.25\\]<\/div><\/li><\/ol>", "a": 1.25, "tol": 0.001}, {"t": "num", "q": "SAT ~ N(1100, 200): about what percent score between 700 and 1500? (no % sign)", "e": "<ol class=\"steps\"><li>700 and 1500 are 2 SDs below and above the mean.<div class=\"eq\">\\[1100\\pm2(200)\\]<\/div><\/li><li>68–95–99.7 rule → about 95%.<\/li><\/ol>", "a": 95.0, "tol": 0.5}, {"t": "num", "q": "SAT ~ N(1100, 200): about what percent score between 1100 and 1500?", "e": "<ol class=\"steps\"><li>Mean to +2 SD is half of 95%.<div class=\"eq\">\\[\\frac{95\\%}{2}=47.5\\%\\]<\/div><\/li><\/ol>", "a": 47.5, "tol": 0.5}, {"t": "num", "q": "SAT ~ N(1100, 200): about what percent score between 900 and 1100?", "e": "<ol class=\"steps\"><li>−1 SD to the mean is half of 68%.<div class=\"eq\">\\[\\frac{68\\%}{2}=34\\%\\]<\/div><\/li><\/ol>", "a": 34.0, "tol": 0.5}]}, {"id": "l3_2", "title": "pnorm & qnorm: areas and percentiles", "slides": "Chapter_4.pdf", "video": "https://www.youtube.com/results?search_query=pnorm%20qnorm%20R%20normal%20distribution%20tutorial", "theory": [["pnorm & qnorm: areas and percentiles", "<p><code>pnorm(q, mean, sd)<\/code> = \\(P(X\\le q)\\), the area to the <b>left<\/b>.<\/p>\n<ul><li>Upper tail \\(P(X>q)\\): <code>1 - pnorm(q, m, s)<\/code> or <code>pnorm(q, m, s, lower.tail = FALSE)<\/code><\/li>\n<li>Range \\(P(a<X<b)\\): <code>pnorm(b, m, s) - pnorm(a, m, s)<\/code><\/li><\/ul>\n<p><code>qnorm(p, mean, sd)<\/code> = the value \\(x\\) with \\(P(X\\le x)=p\\) (percentile). By hand: \\(x=\\mu+z\\sigma\\).<\/p>\n<div class=\"key\">40th percentile of N(1100, 200): <code>qnorm(0.4)<\/code> = −0.253 → \\(x=1100+200(-0.253)=1049.3\\).<\/div>"]], "qs": [{"t": "num", "q": "SAT ~ N(1100, 200). P(X ≤ 1300)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Z-score.<div class=\"eq\">\\[z=1\\]<\/div><\/li><li>Area to the left.<div class=\"eq\">\\[\\texttt{pnorm(1)}=0.8413\\]<\/div><\/li><\/ol>", "a": 0.841345, "tol": 0.0005}, {"t": "num", "q": "Shannon: P(SAT ≥ 1210)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Z-score.<div class=\"eq\">\\[z=\\frac{1210-1100}{200}=0.55\\]<\/div><\/li><li>Upper tail.<div class=\"eq\">\\[1-\\texttt{pnorm(0.55)}=1-0.7088=0.2912\\]<\/div><\/li><\/ol>", "a": 0.29116, "tol": 0.0005}, {"t": "num", "q": "P(1100 < SAT < 1400)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Difference of two cumulative areas.<div class=\"eq\">\\[\\texttt{pnorm(1400,1100,200)}-\\texttt{pnorm(1100,1100,200)}=0.9332-0.5=0.4332\\]<\/div><\/li><\/ol>", "a": 0.433193, "tol": 0.0005}, {"t": "num", "q": "40th percentile of N(1100, 200)? (1 d.p.)", "e": "<ol class=\"steps\"><li>z for the 40th percentile.<div class=\"eq\">\\[\\texttt{qnorm(0.4)}=-0.253\\]<\/div><\/li><li>Back to x.<div class=\"eq\">\\[x=1100+200(-0.253)=1049.3\\]<\/div><\/li><\/ol>", "a": 1049.330579, "tol": 0.3}, {"t": "num", "q": "Cut-off for the top 10% of N(1100, 200)? (1 d.p.)", "e": "<ol class=\"steps\"><li>Top 10% = 90th percentile.<div class=\"eq\">\\[\\texttt{qnorm(0.9)}=1.2816\\]<\/div><\/li><li>Back to x.<div class=\"eq\">\\[1100+200(1.2816)=1356.3\\]<\/div><\/li><\/ol>", "a": 1356.310313, "tol": 0.3}, {"t": "mc", "q": "Which R code gives P(X > 60) for X ~ N(45, 12)?", "e": "<ol class=\"steps\"><li>pnorm gives the left area; lower.tail = FALSE gives the right (upper) tail.<\/li><\/ol>", "o": ["<code>pnorm(60, 45, 12)<\/code>", "<code>qnorm(60, 45, 12)<\/code>", "<code>pnorm(60, 45, 12, lower.tail = FALSE)<\/code>", "<code>dnorm(60, 45, 12)<\/code>"], "a": 2}]}, {"id": "l3_3", "title": "Bernoulli & geometric distributions", "slides": "Chapter_4.pdf", "video": "https://www.youtube.com/results?search_query=geometric%20distribution%20explained%20probability", "theory": [["Bernoulli & geometric distributions", "<p><b>Bernoulli(p)<\/b>: one trial, success (1) with probability \\(p\\). \\(E(X)=p,\\ \\mathrm{Var}(X)=p(1-p)\\).<\/p>\n<p><b>Geometric(p)<\/b>: number of trials until the <b>first<\/b> success (independent trials). \\[P(X=n)=(1-p)^{n-1}p\\qquad E(X)=\\frac1p\\qquad \\mathrm{Var}(X)=\\frac{1-p}{p^2}\\]<\/p>\n<div class=\"key\"><b>R trap<\/b>: <code>dgeom/pgeom/rgeom<\/code> count the <i>failures before<\/i> the first success. \"First success within 3 trials\" = <code>pgeom(2, 0.7)<\/code> = 0.973.<\/div>"]], "qs": [{"t": "num", "q": "Free throws succeed with p = 0.7. Variance of one Bernoulli throw?", "e": "<ol class=\"steps\"><li>Formula.<div class=\"eq\">\\[p(1-p)=0.7\\times0.3=0.21\\]<\/div><\/li><\/ol>", "a": 0.21, "tol": 0.001}, {"t": "num", "q": "p = 0.7. P(first success on exactly the 3rd throw)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Two failures then a success.<div class=\"eq\">\\[(0.3)^2(0.7)=0.063\\]<\/div><\/li><\/ol>", "a": 0.063, "tol": 0.001}, {"t": "num", "q": "p = 0.7. P(first success within the first 3 throws)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Add the disjoint cases.<div class=\"eq\">\\[0.7+0.21+0.063=0.973\\]<\/div><\/li><li>Shortcut via complement.<div class=\"eq\">\\[1-(0.3)^3=0.973\\]<\/div><\/li><\/ol>", "a": 0.973, "tol": 0.001}, {"t": "num", "q": "p = 0.7. Expected number of throws until the first success? (2 d.p.)", "e": "<ol class=\"steps\"><li>Mean of a geometric.<div class=\"eq\">\\[E(X)=\\frac{1}{0.7}=1.43\\]<\/div><\/li><\/ol>", "a": 1.428571, "tol": 0.01}, {"t": "mc", "q": "Which R code gives P(first success within 5 trials) for p = 0.2?", "e": "<ol class=\"steps\"><li>R counts failures: within 5 trials = at most 4 failures.<div class=\"eq\">\\[\\texttt{pgeom(4,0.2)}=1-0.8^5=0.672\\]<\/div><\/li><\/ol>", "o": ["<code>pgeom(5, 0.2)<\/code>", "<code>pgeom(4, 0.2)<\/code>", "<code>dgeom(5, 0.2)<\/code>", "<code>pbinom(5, 5, 0.2)<\/code>"], "a": 1}, {"t": "num", "q": "p = 0.2. P(first success within 5 trials)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Complement of 5 failures.<div class=\"eq\">\\[1-0.8^5=0.6723\\]<\/div><\/li><\/ol>", "a": 0.67232, "tol": 0.0005}]}, {"id": "l3_4", "title": "Binomial & Poisson; d/p/q/r", "slides": "Chapter_4.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20binomial%20distribution", "theory": [["Binomial & Poisson; d/p/q/r · 1/2", "<p><b>Binomial(n, p)<\/b>: number of successes in \\(n\\) independent trials. \\[P(X=k)=\\binom nk p^k(1-p)^{n-k},\\quad \\binom nk=\\frac{n!}{k!(n-k)!}\\] \\(E(X)=np,\\ \\mathrm{Var}(X)=np(1-p)\\).<\/p>\n<p><b>Poisson(λ)<\/b>: number of events in a fixed interval at average rate λ. \\[P(X=k)=\\frac{\\lambda^ke^{-\\lambda}}{k!},\\quad E(X)=\\mathrm{Var}(X)=\\lambda\\]<\/p>\n<table class=\"tt\"><tr><th>Prefix<\/th><th>Meaning<\/th><th>Example<\/th><\/tr>\n<tr><td>d<\/td><td>P(X = k)<\/td><td><code>dbinom(7, 10, 0.7)<\/code><\/td><\/tr><tr><td>p<\/td><td>P(X ≤ k)<\/td><td><code>pbinom(7, 10, 0.7)<\/code><\/td><\/tr>\n<tr><td>q<\/td><td>quantile<\/td><td><code>qbinom(0.5, 10, 0.7)<\/code><\/td><\/tr><tr><td>r<\/td><td>random draws<\/td><td><code>rpois(5, 3)<\/code><\/td><\/tr><\/table>\n<p>\"At least k\": \\(P(X\\ge k)=1-P(X\\le k-1)\\) = <code>1 - pbinom(k-1, n, p)<\/code>.<\/p>"], ["Binomial & Poisson; d/p/q/r · 2/2", "<div class=\"key\">From data: if each website gets N = 20 bug reports and the average fixed is \\(\\bar x\\), estimate \\(\\hat p=\\bar x/20\\) and check \\(\\sigma\\approx\\sqrt{Np(1-p)}\\).<\/div>"]], "qs": [{"t": "num", "q": "8 players, each makes a free throw with p = 0.7. P(exactly 3 miss)? (3 d.p.)", "e": "<ol class=\"steps\"><li>3 miss = 5 make.<div class=\"eq\">\\[P(X=5)=\\binom85(0.7)^5(0.3)^3\\]<\/div><\/li><li>Binomial coefficient.<div class=\"eq\">\\[\\binom85=\\frac{8\\cdot7\\cdot6}{3\\cdot2\\cdot1}=56\\]<\/div><\/li><li>Multiply.<div class=\"eq\">\\[56\\times0.16807\\times0.027=0.254\\]<\/div><\/li><\/ol>", "a": 0.254122, "tol": 0.002}, {"t": "num", "q": "10 throws, p = 0.7. Standard deviation of the number made? (3 d.p.)", "e": "<ol class=\"steps\"><li>Binomial SD.<div class=\"eq\">\\[\\sqrt{np(1-p)}=\\sqrt{10(0.7)(0.3)}=\\sqrt{2.1}=1.449\\]<\/div><\/li><\/ol>", "a": 1.449138, "tol": 0.002}, {"t": "num", "q": "Bugs: N = 20 reports, p = 0.8. P(at least 14 fixed)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Complement.<div class=\"eq\">\\[P(X\\ge14)=1-P(X\\le13)\\]<\/div><\/li><li>In R.<div class=\"eq\">\\[\\texttt{1 - pbinom(13, 20, 0.8)}=0.9133\\]<\/div><\/li><\/ol>", "a": 0.913307, "tol": 0.0005}, {"t": "num", "q": "ER: on average 3 patients per hour (Poisson). P(exactly 2 next hour)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Poisson formula.<div class=\"eq\">\\[\\frac{3^2e^{-3}}{2!}=\\frac{9\\times0.0498}{2}=0.2240\\]<\/div><\/li><\/ol>", "a": 0.224042, "tol": 0.0005}, {"t": "num", "q": "Websites fix on average 16.4 of 20 bug reports. Estimate p for a binomial model.", "e": "<ol class=\"steps\"><li>Mean = Np, so solve for p.<div class=\"eq\">\\[\\hat p=\\frac{16.4}{20}=0.82\\]<\/div><\/li><\/ol>", "a": 0.82, "tol": 0.001}, {"t": "mc", "q": "\"Number of emails arriving per hour\" is best modelled by…", "e": "<ol class=\"steps\"><li>A count of events in a fixed time interval with an average rate: Poisson.<\/li><\/ol>", "o": ["Binomial", "Geometric", "Poisson", "Normal"], "a": 2}]}]}, {"id": "u4", "title": "Inference for Proportions", "desc": "Day 4 · Sampling distributions, CIs, tests, two proportions", "color": "#ff9600", "lessons": [{"id": "l4_1", "title": "Sampling distributions & the CLT", "slides": "Chapter_5.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20central%20limit%20theorem", "theory": [["Sampling distributions & the CLT", "<p>A sample proportion \\(\\hat p\\) is a <b>point estimate<\/b> of \\(p\\). Errors: <b>sampling error<\/b> (random) and <b>bias<\/b> (systematic).<\/p>\n<p>Repeating the sampling gives the <b>sampling distribution<\/b> of \\(\\hat p\\): centred at \\(p\\), spread = <b>standard error<\/b>.<\/p>\n<p><b>CLT<\/b>: if observations are <b>independent<\/b> and the <b>success–failure<\/b> condition holds (\\(np\\ge10\\) and \\(n(1-p)\\ge10\\)), \\[\\hat p\\approx N\\!\\left(p,\\ SE=\\sqrt{\\frac{p(1-p)}{n}}\\right)\\]<\/p>\n<p>SE shrinks like \\(1/\\sqrt n\\). When \\(p\\) is unknown, plug in \\(\\hat p\\).<\/p>"]], "qs": [{"t": "num", "q": "p = 0.88, n = 1000. Standard error of p̂? (3 d.p.)", "e": "<ol class=\"steps\"><li>Formula.<div class=\"eq\">\\[\\sqrt{\\frac{0.88\\times0.12}{1000}}=0.0103\\]<\/div><\/li><\/ol>", "a": 0.010276, "tol": 0.0005}, {"t": "mc", "q": "p = 0.88, n = 50. Is the success–failure condition met?", "e": "<ol class=\"steps\"><li>np.<div class=\"eq\">\\[50\\times0.88=44\\ \\checkmark\\]<\/div><\/li><li>n(1 − p).<div class=\"eq\">\\[50\\times0.12=6<10\\ \\times\\]<\/div><\/li><\/ol>", "o": ["Yes, both ≥ 10", "No, n(1 − p) = 6 < 10", "No, np = 44 < 10", "It doesn't apply"], "a": 1}, {"t": "mc", "q": "What happens to the SE if the sample size is multiplied by 4?", "e": "<ol class=\"steps\"><li>SE ∝ 1/√n, and √4 = 2.<\/li><\/ol>", "o": ["It is divided by 4", "It is halved", "It doubles", "Nothing"], "a": 1}, {"t": "mc", "q": "The two conditions for the CLT for p̂ are…", "e": "<ol class=\"steps\"><li>Independence of observations + at least 10 expected successes and failures.<\/li><\/ol>", "o": ["Normality and large σ", "Independence and success–failure", "Randomisation and n ≥ 30", "Symmetry and no outliers"], "a": 1}, {"t": "mc", "q": "A systematic tendency to over- or under-estimate the parameter is called…", "e": "<ol class=\"steps\"><li>Bias is systematic and is reduced by good data collection; sampling error is random.<\/li><\/ol>", "o": ["Sampling error", "Bias", "Standard error", "Variance"], "a": 1}, {"t": "mc", "q": "The centre of the sampling distribution of p̂ is…", "e": "<ol class=\"steps\"><li>The sample proportions are centred on the true population proportion p.<\/li><\/ol>", "o": ["p̂", "p", "0.5", "SE"], "a": 1}]}, {"id": "l4_2", "title": "Confidence intervals for a proportion", "slides": "Chapter_5.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20confidence%20intervals", "theory": [["Confidence intervals for a proportion", "\\[\\text{CI}=\\hat p\\pm z^\\star\\cdot SE,\\qquad SE=\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}}\\]\n<p>\\(z^\\star\\): 90% → 1.645, 95% → 1.96, 99% → 2.58 (<code>qnorm(1 - alpha/2)<\/code>). Higher confidence → wider interval.<\/p>\n<p><b>Interpretation<\/b>: if we repeated the sampling many times, about 95% of the intervals would contain the true \\(p\\). Say: \"We are 95% confident the true proportion of … is between a and b.\"<\/p>\n<pre>p_hat &lt;- 0.887; n &lt;- 1000\nse &lt;- sqrt(p_hat * (1 - p_hat) / n)\np_hat + c(-1, 1) * 1.96 * se     # 0.867 0.907<\/pre>"]], "qs": [{"t": "num", "q": "Solar poll: p̂ = 0.887, n = 1000. Lower bound of the 95% CI? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.887(0.113)}{1000}}=0.0100\\]<\/div><\/li><li>Lower bound.<div class=\"eq\">\\[0.887-1.96(0.0100)=0.867\\]<\/div><\/li><\/ol>", "a": 0.867377, "tol": 0.001}, {"t": "num", "q": "Same poll, 90% CI. Upper bound? (3 d.p.)", "e": "<ol class=\"steps\"><li>Use z* = 1.645.<div class=\"eq\">\\[0.887+1.645(0.0100)=0.903\\]<\/div><\/li><\/ol>", "a": 0.903469, "tol": 0.001}, {"t": "num", "q": "Fingerprint study: 81 of 180 correct. Lower bound of the 95% CI? (3 d.p.)", "e": "<ol class=\"steps\"><li>p̂.<div class=\"eq\">\\[\\frac{81}{180}=0.45\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.45(0.55)}{180}}=0.0371\\]<\/div><\/li><li>Lower bound.<div class=\"eq\">\\[0.45-1.96(0.0371)=0.377\\]<\/div><\/li><\/ol>", "a": 0.377321, "tol": 0.001}, {"t": "mc", "q": "z* for a 99% confidence interval is…", "e": "<ol class=\"steps\"><li>qnorm(0.995) = 2.58.<\/li><\/ol>", "o": ["1.645", "1.96", "2.33", "2.58"], "a": 3}, {"t": "mc", "q": "Which statement correctly interprets a 95% CI of (0.54, 0.60)?", "e": "<ol class=\"steps\"><li>The interval is about the population parameter p, not individuals and not p̂ (which is always in the middle).<\/li><\/ol>", "o": ["95% of people have a value between 0.54 and 0.60", "There is a 95% chance p̂ is in the interval", "We are 95% confident the true population proportion is between 0.54 and 0.60", "The true p is 0.57"], "a": 2}, {"t": "mc", "q": "One of 50 simulated 95% intervals misses p = 0.88. Does that mean p ≠ 0.88?", "e": "<ol class=\"steps\"><li>95% confidence means about 1 in 20 intervals will not contain p, purely by chance.<\/li><\/ol>", "o": ["Yes", "No — about 5% of intervals are expected to miss"], "a": 1}]}, {"id": "l4_3", "title": "Hypothesis tests & p-values", "slides": "Chapter_5.pdf", "video": "https://www.youtube.com/results?search_query=StatQuest%20p-values%20hypothesis%20testing", "theory": [["Hypothesis tests & p-values · 1/2", "<p>\\(H_0\\): skeptical \"no effect\" claim with \"=\" (\\(p=p_0\\)). \\(H_A\\): what we want evidence for (\\(p\\ne p_0\\), \\(p>p_0\\) or \\(p<p_0\\)). Default two-sided; one-sided only if decided in advance.<\/p>\n<p>In a test assume \\(H_0\\) is true, so use \\(p_0\\): \\[SE=\\sqrt{\\frac{p_0(1-p_0)}{n}},\\qquad z=\\frac{\\hat p-p_0}{SE}\\]<\/p>\n<p><b>p-value<\/b>: probability of data at least as extreme as ours if \\(H_0\\) were true. p-value < α → reject \\(H_0\\); otherwise do not reject (we never \"accept\" \\(H_0\\)).<\/p>\n<pre>2 * pnorm(abs(z), lower.tail = FALSE)  # two-sided\npnorm(z, lower.tail = FALSE)           # H_A: p &gt; p0\npnorm(z)                               # H_A: p &lt; p0<\/pre>"], ["Hypothesis tests & p-values · 2/2", "<table class=\"tt\"><tr><th><\/th><th>Reject H₀<\/th><th>Don't reject<\/th><\/tr><tr><td>H₀ true<\/td><td>Type I error (α)<\/td><td>✓<\/td><\/tr><tr><td>Hₐ true<\/td><td>✓ power 1 − β<\/td><td>Type II error (β)<\/td><\/tr><\/table>"]], "qs": [{"t": "mc", "q": "Fingerprints: 4 images, are users better than guessing? Correct hypotheses:", "e": "<ol class=\"steps\"><li>Guessing among 4 is right 1/4 of the time, and H₀ always has the '='.<\/li><\/ol>", "o": ["H₀: p = 0.5, Hₐ: p > 0.5", "H₀: p = 0.25, Hₐ: p > 0.25", "H₀: p = 0.45, Hₐ: p ≠ 0.45", "H₀: p > 0.25, Hₐ: p = 0.25"], "a": 1}, {"t": "num", "q": "Solar: n = 1000, p̂ = 0.572, H₀: p = 0.5. Test statistic z? (2 d.p.)", "e": "<ol class=\"steps\"><li>SE with p₀.<div class=\"eq\">\\[\\sqrt{\\frac{0.5(0.5)}{1000}}=0.0158\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.572-0.5}{0.0158}=4.55\\]<\/div><\/li><\/ol>", "a": 4.55368, "tol": 0.03}, {"t": "num", "q": "z = 1.8, two-sided test. p-value? (4 d.p.)", "e": "<ol class=\"steps\"><li>Both tails.<div class=\"eq\">\\[2\\times\\texttt{pnorm(1.8, lower.tail=FALSE)}=2(0.0359)=0.0719\\]<\/div><\/li><\/ol>", "a": 0.071861, "tol": 0.0005}, {"t": "num", "q": "z = 1.8, one-sided (Hₐ: p > p₀). p-value? (4 d.p.)", "e": "<ol class=\"steps\"><li>Upper tail only.<div class=\"eq\">\\[\\texttt{pnorm(1.8, lower.tail=FALSE)}=0.0359\\]<\/div><\/li><\/ol>", "a": 0.03593, "tol": 0.0005}, {"t": "num", "q": "n = 200, 112 successes, H₀: p = 0.5, two-sided. p-value? (3 d.p.)", "e": "<ol class=\"steps\"><li>p̂.<div class=\"eq\">\\[\\frac{112}{200}=0.56\\]<\/div><\/li><li>SE with p₀.<div class=\"eq\">\\[\\sqrt{\\frac{0.25}{200}}=0.0354\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.06}{0.0354}=1.70\\]<\/div><\/li><li>Two-sided p-value.<div class=\"eq\">\\[2\\times\\texttt{pnorm(1.70,lower.tail=FALSE)}=0.090\\]<\/div><\/li><\/ol>", "a": 0.089686, "tol": 0.002}, {"t": "mc", "q": "In a court case (H₀: innocent), a Type I error is…", "e": "<ol class=\"steps\"><li>Type I = rejecting a true H₀ = convicting someone who is innocent.<\/li><\/ol>", "o": ["Freeing a guilty person", "Convicting an innocent person", "Convicting a guilty person", "Freeing an innocent person"], "a": 1}]}, {"id": "l4_4", "title": "Difference of two proportions", "slides": "Chapter_5.pdf", "video": "https://www.youtube.com/results?search_query=two%20proportion%20z%20test%20pooled%20proportion%20explained", "theory": [["Difference of two proportions · 1/2", "<p><b>CI<\/b> for \\(p_1-p_2\\) (use the two sample proportions): \\[(\\hat p_1-\\hat p_2)\\pm z^\\star\\sqrt{\\frac{\\hat p_1(1-\\hat p_1)}{n_1}+\\frac{\\hat p_2(1-\\hat p_2)}{n_2}}\\] CI contains 0 → no evidence of a difference.<\/p>\n<p><b>Test<\/b> \\(H_0:p_1=p_2\\): under \\(H_0\\) both share one proportion, estimated by the <b>pooled<\/b> proportion \\[\\hat p_{pool}=\\frac{x_1+x_2}{n_1+n_2},\\quad SE=\\sqrt{\\hat p_{pool}(1-\\hat p_{pool})\\left(\\tfrac1{n_1}+\\tfrac1{n_2}\\right)},\\quad z=\\frac{\\hat p_1-\\hat p_2}{SE}\\]<\/p>"], ["Difference of two proportions · 2/2", "<p>Conditions: independence within and between groups; success–failure in both groups (with \\(\\hat p_{pool}\\) for the test).<\/p>\n<table class=\"tt\"><tr><th>Task<\/th><th>p in SE<\/th><\/tr><tr><td>CI for p<\/td><td>p̂<\/td><\/tr><tr><td>Test for p<\/td><td>p₀<\/td><\/tr><tr><td>CI p₁ − p₂<\/td><td>p̂₁, p̂₂<\/td><\/tr><tr><td>Test p₁ = p₂<\/td><td>p̂ pooled<\/td><\/tr><\/table>"]], "qs": [{"t": "num", "q": "Blood thinner: control 11/50 survived, treatment 14/40. SE of the difference? (4 d.p.)", "e": "<ol class=\"steps\"><li>Proportions.<div class=\"eq\">\\[\\hat p_c=0.22,\\ \\hat p_t=0.35\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.22(0.78)}{50}+\\frac{0.35(0.65)}{40}}=0.0955\\]<\/div><\/li><\/ol>", "a": 0.095496, "tol": 0.0005}, {"t": "mc", "q": "The 90% CI for (treatment − control) is (−0.027, 0.287). Conclusion?", "e": "<ol class=\"steps\"><li>0 is a plausible value of the difference, so the data don't show an effect either way.<\/li><\/ol>", "o": ["Blood thinners clearly help", "Blood thinners clearly harm", "The interval contains 0, so we cannot conclude a difference", "The test is invalid"], "a": 2}, {"t": "num", "q": "Online 102/130 vs in-store 68/120 satisfied. Lower bound of the 95% CI for (online − in-store)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Difference.<div class=\"eq\">\\[0.7846-0.5667=0.2179\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.5667(0.4333)}{120}+\\frac{0.7846(0.2154)}{130}}=0.0578\\]<\/div><\/li><li>Lower bound.<div class=\"eq\">\\[0.2179-1.96(0.0578)=0.105\\]<\/div><\/li><\/ol>", "a": 0.104569, "tol": 0.002}, {"t": "num", "q": "App 342/1500 vs website 218/1500 purchased. Pooled proportion? (4 d.p.)", "e": "<ol class=\"steps\"><li>All successes over all cases.<div class=\"eq\">\\[\\frac{342+218}{3000}=0.1867\\]<\/div><\/li><\/ol>", "a": 0.186667, "tol": 0.0005}, {"t": "num", "q": "Same data: z statistic for H₀: p_app = p_web? (2 d.p.)", "e": "<ol class=\"steps\"><li>Difference.<div class=\"eq\">\\[0.228-0.1453=0.0827\\]<\/div><\/li><li>Pooled SE.<div class=\"eq\">\\[\\sqrt{0.1867(0.8133)\\left(\\tfrac1{1500}+\\tfrac1{1500}\\right)}=0.01423\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.0827}{0.01423}=5.81\\]<\/div><\/li><\/ol>", "a": 5.810231, "tol": 0.03}, {"t": "mc", "q": "Mammogram study: p-value = 0.87. Conclusion at α = 0.05?", "e": "<ol class=\"steps\"><li>0.87 > 0.05, so do not reject. We never 'accept' H₀ — not rejecting is not proof of no effect.<\/li><\/ol>", "o": ["Reject H₀: mammograms change death rates", "Do not reject H₀: the difference is explainable by chance", "Accept H₀: mammograms have no effect", "Not enough information"], "a": 1}]}]}, {"id": "u5", "title": "Means & Regression", "desc": "Day 5 · t-tests, paired data, two means, regression", "color": "#ff4b4b", "lessons": [{"id": "l5_1", "title": "One-sample mean with the t-distribution", "slides": "Chapter_6.pdf (= Ch 7)", "video": "https://www.youtube.com/results?search_query=StatQuest%20t-test%20one%20sample%20t%20distribution", "theory": [["One-sample mean with the t-distribution", "<p>CLT for means: \\(\\bar x\\approx N(\\mu, \\sigma/\\sqrt n)\\) under <b>independence<\/b> and <b>normality<\/b> (\\(n<30\\): no clear outliers; \\(n\\ge30\\): no particularly extreme outliers).<\/p>\n<p>\\(\\sigma\\) is unknown → use \\(s\\): \\(SE=s/\\sqrt n\\), and the <b>t-distribution<\/b> with \\(df=n-1\\) (bell-shaped, centred at 0, thicker tails; ≈ normal for df ≥ 30). So \\(t^\\star>z^\\star\\).<\/p>\n\\[\\text{CI}: \\bar x\\pm t^\\star_{df}\\frac{s}{\\sqrt n}\\qquad T=\\frac{\\bar x-\\mu_0}{s/\\sqrt n}\\]\n<pre>t_star &lt;- qt(0.975, df = n - 1)                    # 95% CI\np &lt;- 2 * pt(abs(T), df = n - 1, lower.tail = FALSE) # two-sided p<\/pre>"]], "qs": [{"t": "num", "q": "Dolphins: n = 19, x̄ = 4.4, s = 2.3. Standard error? (4 d.p.)", "e": "<ol class=\"steps\"><li>SE of the mean.<div class=\"eq\">\\[\\frac{2.3}{\\sqrt{19}}=0.5277\\]<\/div><\/li><\/ol>", "a": 0.527656, "tol": 0.0005}, {"t": "num", "q": "t* for a 95% CI with df = 18? (3 d.p.)", "e": "<ol class=\"steps\"><li>2.5% in each tail.<div class=\"eq\">\\[\\texttt{qt(0.975, df = 18)}=2.101\\]<\/div><\/li><\/ol>", "a": 2.100922, "tol": 0.002}, {"t": "num", "q": "Upper bound of the 95% CI for mean mercury? (2 d.p.)", "e": "<ol class=\"steps\"><li>CI formula.<div class=\"eq\">\\[4.4+2.101(0.5277)=5.51\\]<\/div><\/li><\/ol>", "a": 5.508565, "tol": 0.01}, {"t": "num", "q": "Cherry Blossom: μ₀ = 93.29, n = 100, x̄ = 97.32, s = 16.98. T-score? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\frac{16.98}{\\sqrt{100}}=1.698\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{97.32-93.29}{1.698}=2.373\\]<\/div><\/li><\/ol>", "a": 2.37338, "tol": 0.003}, {"t": "num", "q": "Two-sided p-value for that T with df = 99? (3 d.p.)", "e": "<ol class=\"steps\"><li>Both tails.<div class=\"eq\">\\[2\\times\\texttt{pt(2.373, 99, lower.tail=FALSE)}=0.020\\]<\/div><\/li><\/ol>", "a": 0.019557, "tol": 0.002}, {"t": "mc", "q": "Why do we use the t-distribution instead of the normal for means?", "e": "<ol class=\"steps\"><li>Estimating σ adds extra uncertainty, especially for small n; t's thicker tails account for it.<\/li><\/ol>", "o": ["Means are always skewed", "We estimate σ with s, which adds uncertainty", "n is always below 30", "t is easier to compute"], "a": 1}]}, {"id": "l5_2", "title": "Paired data", "slides": "Chapter_6.pdf (= Ch 7)", "video": "https://www.youtube.com/results?search_query=paired%20t%20test%20explained", "theory": [["Paired data · 1/2", "<p>Data are <b>paired<\/b> if each observation in one set corresponds to exactly one in the other: before/after on the same subject, twins, the same book in two stores.<\/p>\n<p>Strategy: compute the differences (always the same order), then do a <b>one-sample<\/b> t on them: \\[SE=\\frac{s_{diff}}{\\sqrt{n_{diff}}},\\quad T=\\frac{\\bar x_{diff}-0}{SE},\\quad df=n_{diff}-1\\]<\/p>\n<p>Pairing removes the between-subject variability. Coffee example: as paired SE ≈ 1.8 (significant); wrongly treated as independent SE ≈ 11.7 (not significant).<\/p>"], ["Paired data · 2/2", "<pre>diff &lt;- after - before\nt.test(after, before, paired = TRUE)   # same result<\/pre>"]], "qs": [{"t": "mc", "q": "10 students measure reaction time before and after an espresso. The data are…", "e": "<ol class=\"steps\"><li>Each 'before' belongs to exactly one 'after' (same student).<\/li><\/ol>", "o": ["Independent", "Paired", "Categorical", "Clustered"], "a": 1}, {"t": "num", "q": "Coffee data: mean of the differences (after − before)?", "e": "<ol class=\"steps\"><li>Differences.<div class=\"eq\">\\[-14,-5,-18,2,-10,-12,-9,-8,-15,-6\\]<\/div><\/li><li>Average.<div class=\"eq\">\\[\\frac{-95}{10}=-9.5\\]<\/div><\/li><\/ol>", "a": -9.5, "tol": 0.01}, {"t": "num", "q": "SD of the differences is 5.74. SE? (3 d.p.)", "e": "<ol class=\"steps\"><li>Divide by √n.<div class=\"eq\">\\[\\frac{5.74}{\\sqrt{10}}=1.815\\]<\/div><\/li><\/ol>", "a": 1.81506, "tol": 0.003}, {"t": "num", "q": "T-score for H₀: μ_diff = 0? (2 d.p.)", "e": "<ol class=\"steps\"><li>T.<div class=\"eq\">\\[\\frac{-9.5-0}{1.815}=-5.23\\]<\/div><\/li><\/ol>", "a": -5.233985, "tol": 0.02}, {"t": "num", "q": "Textbooks: n = 68, mean difference 3.58, s = 13.42. T-score? (2 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\frac{13.42}{\\sqrt{68}}=1.627\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{3.58}{1.627}=2.20\\]<\/div><\/li><\/ol>", "a": 2.199809, "tol": 0.02}, {"t": "mc", "q": "What is the main advantage of analysing paired data as differences?", "e": "<ol class=\"steps\"><li>Each subject is compared with itself, so the large person-to-person differences cancel out.<\/li><\/ol>", "o": ["More observations", "It removes variability between subjects", "It makes data normal", "No conditions are needed"], "a": 1}]}, {"id": "l5_3", "title": "Difference of two independent means", "slides": "Chapter_6.pdf (= Ch 7)", "video": "https://www.youtube.com/results?search_query=StatQuest%20two%20sample%20t-test", "theory": [["Difference of two independent means", "<p>Two <b>independent<\/b> groups, parameter \\(\\mu_1-\\mu_2\\), estimate \\(\\bar x_1-\\bar x_2\\).<\/p>\n\\[SE=\\sqrt{\\frac{s_1^2}{n_1}+\\frac{s_2^2}{n_2}},\\quad df=\\min(n_1-1,\\ n_2-1)\\]\n<p>CI: \\((\\bar x_1-\\bar x_2)\\pm t^\\star_{df}SE\\). Test \\(H_0:\\mu_1-\\mu_2=0\\): \\(T=\\frac{(\\bar x_1-\\bar x_2)-0}{SE}\\). Conditions: independence within and between groups; check outliers in each group. (R's <code>t.test<\/code> uses a more exact df.)<\/p>"]], "qs": [{"t": "num", "q": "Sheep: ESC n = 10, x̄ = 3.50, s = 5.17; control n = 8, x̄ = −4.33, s = 2.76. SE? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{5.17^2}{10}+\\frac{2.76^2}{8}}=\\sqrt{2.673+0.952}=1.904\\]<\/div><\/li><\/ol>", "a": 1.903967, "tol": 0.003}, {"t": "num", "q": "Degrees of freedom for that comparison?", "e": "<ol class=\"steps\"><li>Smaller of the two.<div class=\"eq\">\\[\\min(9,7)=7\\]<\/div><\/li><\/ol>", "a": 7.0, "tol": 0.001}, {"t": "num", "q": "Lower bound of the 95% CI for ESC − control? (2 d.p.)", "e": "<ol class=\"steps\"><li>t*.<div class=\"eq\">\\[\\texttt{qt(0.975, 7)}=2.365\\]<\/div><\/li><li>Lower bound.<div class=\"eq\">\\[7.83-2.365(1.904)=3.33\\]<\/div><\/li><\/ol>", "a": 3.327834, "tol": 0.02}, {"t": "num", "q": "Birth weight: nonsmokers n = 100, 7.18, s = 1.60; smokers n = 50, 6.78, s = 1.43. T? (2 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{1.6^2}{100}+\\frac{1.43^2}{50}}=0.258\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{0.40}{0.258}=1.55\\]<\/div><\/li><\/ol>", "a": 1.551157, "tol": 0.02}, {"t": "num", "q": "Exam versions: A n = 30, 79.4, s = 14; B n = 27, 74.1, s = 20. T? (2 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{14^2}{30}+\\frac{20^2}{27}}=4.620\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{5.3}{4.620}=1.15\\]<\/div><\/li><\/ol>", "a": 1.147085, "tol": 0.02}, {"t": "mc", "q": "Exam versions: p-value = 0.26 with α = 0.01. Conclusion?", "e": "<ol class=\"steps\"><li>0.26 > 0.01 → do not reject; not rejecting does not prove they are equal.<\/li><\/ol>", "o": ["Version B is harder", "Reject H₀", "Do not reject H₀: no convincing evidence one version is harder", "The versions are proven equally hard"], "a": 2}]}, {"id": "l5_4", "title": "Linear regression: line, residuals, R & R²", "slides": "Chapter_7.pdf (= Ch 8)", "video": "https://www.youtube.com/results?search_query=StatQuest%20linear%20regression%20R%20squared", "theory": [["Linear regression: line, residuals, R & R² · 1/2", "<p>Model \\(y=\\beta_0+\\beta_1x+\\varepsilon\\); fitted line \\(\\hat y=b_0+b_1x\\). <b>Slope<\/b>: change in \\(y\\) on average per 1-unit increase in \\(x\\). <b>Intercept<\/b>: predicted \\(y\\) at \\(x=0\\) (often just an anchor).<\/p>\n<p><b>Residual<\/b> \\(e_i=y_i-\\hat y_i\\): positive = model underestimated. <b>Least squares<\/b> minimises \\(\\sum e_i^2\\).<\/p>\n\\[b_1=\\frac{s_y}{s_x}R,\\qquad b_0=\\bar y-b_1\\bar x\\quad(\\text{line passes through }(\\bar x,\\bar y))\\]"], ["Linear regression: line, residuals, R & R² · 2/2", "<p><b>Correlation<\/b> \\(R\\in[-1,1]\\): strength & direction of a <i>linear<\/i> relationship (not causation). \\(R^2\\) = share of the variation in \\(y\\) explained by the line: \\(R^2=\\frac{s_y^2-s_{res}^2}{s_y^2}\\).<\/p>\n<p><b>Residual plot<\/b>: random scatter around 0 = good; curve = nonlinear; fan = non-constant variance; clusters = groups. <b>Outlier<\/b> far from the trend, <b>high leverage<\/b> far in x, <b>influential<\/b> changes the slope.<\/p>"]], "qs": [{"t": "num", "q": "Possums: ŷ = 34 + 0.67x. Predicted head length (mm) for total length 80 cm?", "e": "<ol class=\"steps\"><li>Plug in.<div class=\"eq\">\\[34+0.67(80)=87.6\\]<\/div><\/li><\/ol>", "a": 87.6, "tol": 0.01}, {"t": "num", "q": "A possum of 80 cm has head length 90 mm. Residual?", "e": "<ol class=\"steps\"><li>Observed − predicted.<div class=\"eq\">\\[90-87.6=2.4\\ (\\text{model underestimated})\\]<\/div><\/li><\/ol>", "a": 2.4, "tol": 0.01}, {"t": "num", "q": "x̄ = 87.31, s_x = 3.60, ȳ = 92.38, s_y = 3.06, R = 0.88. Slope b₁? (3 d.p.)", "e": "<ol class=\"steps\"><li>Formula.<div class=\"eq\">\\[\\frac{3.06}{3.60}(0.88)=0.748\\]<\/div><\/li><\/ol>", "a": 0.748, "tol": 0.003}, {"t": "num", "q": "Intercept b₀ with that slope? (1 d.p.)", "e": "<ol class=\"steps\"><li>Line through the means.<div class=\"eq\">\\[92.38-0.748(87.31)=27.1\\]<\/div><\/li><\/ol>", "a": 27.07212, "tol": 0.15}, {"t": "num", "q": "R = 0.88. What is R²? (3 d.p.)", "e": "<ol class=\"steps\"><li>Square the correlation.<div class=\"eq\">\\[0.88^2=0.774\\]<\/div><\/li><\/ol>", "a": 0.7744, "tol": 0.002}, {"t": "mc", "q": "A residual plot shows points spreading out more as x increases (a fan). This violates…", "e": "<ol class=\"steps\"><li>A fan shape means the spread around the line is not constant.<\/li><\/ol>", "o": ["Linearity", "Constant variability", "Independence", "Nothing"], "a": 1}]}, {"id": "l5_5", "title": "lm() output, prediction & which method", "slides": "Chapter_7.pdf (= Ch 8)", "video": "https://www.youtube.com/results?search_query=interpreting%20lm%20summary%20output%20in%20R", "theory": [["lm() output, prediction & which method · 1/3", "<pre>m &lt;- lm(hot_coffees ~ temperature, data = coffee); summary(m)\n            Estimate Std. Error t value Pr(&gt;|t|)\n(Intercept) 178.3926     1.9675   90.67   &lt;2e-16\ntemperature  -3.1909     0.1428  -22.34   &lt;2e-16\nMultiple R-squared: 0.8724   (75 days)<\/pre>\n<p><b>Estimate<\/b> = \\(b_0,b_1\\); <b>t value<\/b> = Estimate / Std. Error; <b>Pr(&gt;|t|)<\/b> = two-sided p-value for \\(H_0:\\beta=0\\) with \\(df=n-2\\).<\/p>"], ["lm() output, prediction & which method · 2/3", "<p><code>predict(m, data.frame(temperature = 10))<\/code>; add <code>interval = \"confidence\"<\/code> (average y at x) or <code>\"prediction\"<\/code> (one new observation — always wider). <code>confint(m)<\/code> gives CIs for the coefficients.<\/p>\n<p><b>Conditions<\/b>: linearity, nearly normal residuals, constant variability, independent observations (careful with time series). <b>Extrapolation<\/b> (x outside the observed range) is dangerous.<\/p>"], ["lm() output, prediction & which method · 3/3", "<table class=\"tt\"><tr><th>Situation<\/th><th>Method<\/th><\/tr><tr><td>1 categorical (2 outcomes)<\/td><td>1-prop z<\/td><\/tr><tr><td>categorical, 2 groups<\/td><td>2-prop z<\/td><\/tr><tr><td>1 numerical<\/td><td>1-sample t<\/td><\/tr><tr><td>same subjects twice<\/td><td>paired t<\/td><\/tr><tr><td>numerical, 2 independent groups<\/td><td>2-sample t<\/td><\/tr><tr><td>2 numerical variables<\/td><td>regression<\/td><\/tr><\/table>"]], "qs": [{"t": "mc", "q": "Interpret the slope −3.19:", "e": "<ol class=\"steps\"><li>Slope = average change in y (coffees) per 1-unit increase in x (°C).<\/li><\/ol>", "o": ["Each extra coffee lowers temperature by 3.19°C", "Each 1°C increase is associated with 3.19 fewer hot coffees sold on average", "At 0°C, 3.19 coffees are sold", "Temperature explains 3.19% of sales"], "a": 1}, {"t": "num", "q": "Predicted hot coffees at 10°C? (1 d.p.)", "e": "<ol class=\"steps\"><li>Plug in.<div class=\"eq\">\\[178.39-3.19(10)=146.5\\]<\/div><\/li><\/ol>", "a": 146.4836, "tol": 0.1}, {"t": "num", "q": "Residual degrees of freedom for 75 days?", "e": "<ol class=\"steps\"><li>Regression with one predictor.<div class=\"eq\">\\[df=n-2=73\\]<\/div><\/li><\/ol>", "a": 73.0, "tol": 0.001}, {"t": "num", "q": "R output: Estimate 3.932, Std. Error 0.416. t value? (2 d.p.)", "e": "<ol class=\"steps\"><li>t = Estimate / SE.<div class=\"eq\">\\[\\frac{3.932}{0.416}=9.45\\]<\/div><\/li><\/ol>", "a": 9.451923, "tol": 0.02}, {"t": "mc", "q": "Which interval is wider at the same x?", "e": "<ol class=\"steps\"><li>A prediction interval adds the scatter of individual points around the line.<\/li><\/ol>", "o": ["Confidence interval for the mean", "Prediction interval for one new observation", "They are equal", "Depends on R²"], "a": 1}, {"t": "mc", "q": "Compare average study hours of the same 25 students before and after a programme. Method?", "e": "<ol class=\"steps\"><li>Same subjects measured twice → paired t on the differences.<\/li><\/ol>", "o": ["Two-sample t", "Paired t", "Two-proportion z", "Regression"], "a": 1}]}]}];
+const TESTS = [{"id": "A", "title": "Practice Test A", "qs": [{"t": "mc", "q": "\"Number of app crashes per day\" is a … variable.", "e": "<ol class=\"steps\"><li>A count with gaps between values → numerical discrete.<\/li><\/ol>", "o": ["Categorical nominal", "Categorical ordinal", "Numerical discrete", "Numerical continuous"], "a": 2}, {"t": "mc", "q": "A company randomly selects 5 office buildings and surveys every employee in them. Sampling method?", "e": "<ol class=\"steps\"><li>Entire clusters are sampled.<\/li><\/ol>", "o": ["Stratified", "Cluster", "Multistage", "Simple random"], "a": 1}, {"t": "num", "q": "<code>x &lt;- c(12, 15, 9, 22, 18, 30, 11)<\/code>. Sample standard deviation? (2 d.p.)", "e": "<ol class=\"steps\"><li>In R.<div class=\"eq\">\\[\\texttt{sd(x)}\\]<\/div><\/li><li>Mean.<div class=\"eq\">\\[\\bar x=\\frac{117}{7}=16.71\\]<\/div><\/li><li>Variance.<div class=\"eq\">\\[s^2=\\frac{\\sum(x_i-\\bar x)^2}{6}=53.90\\]<\/div><\/li><li>Root.<div class=\"eq\">\\[s=7.34\\]<\/div><\/li><\/ol>", "a": 7.341986, "tol": 0.01}, {"t": "num", "q": "Same x: 75% quantile (type 2)?", "e": "<ol class=\"steps\"><li>Sorted: 9, 11, 12, 15, 18, 22, 30. n·p.<div class=\"eq\">\\[7(0.75)=5.25\\]<\/div><\/li><li>Position 6.<div class=\"eq\">\\[Q_3=22\\]<\/div><\/li><\/ol>", "a": 22.0, "tol": 0.001}, {"t": "num", "q": "Region × device table — Europe: desktop 40, mobile 55, tablet 15; Asia: 30, 70, 10; Other: 20, 25, 35 (total 300). P(Europe and tablet)?", "e": "<ol class=\"steps\"><li>Cell / grand total.<div class=\"eq\">\\[\\frac{15}{300}=0.05\\]<\/div><\/li><\/ol>", "a": 0.05, "tol": 0.001}, {"t": "num", "q": "Same table: P(mobile | Europe)?", "e": "<ol class=\"steps\"><li>Divide by the Europe row total.<div class=\"eq\">\\[\\frac{55}{110}=0.5\\]<\/div><\/li><\/ol>", "a": 0.5, "tol": 0.001}, {"t": "num", "q": "Same table: P(Other | desktop)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Divide by the desktop column total.<div class=\"eq\">\\[\\frac{20}{40+30+20}=\\frac{20}{90}=0.2222\\]<\/div><\/li><\/ol>", "a": 0.222222, "tol": 0.0005}, {"t": "num", "q": "30% of emails are spam. A filter flags 90% of spam and 4% of normal mail. P(spam | flagged)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Spam and flagged.<div class=\"eq\">\\[0.3(0.9)=0.27\\]<\/div><\/li><li>Normal and flagged.<div class=\"eq\">\\[0.7(0.04)=0.028\\]<\/div><\/li><li>Bayes.<div class=\"eq\">\\[\\frac{0.27}{0.298}=0.906\\]<\/div><\/li><\/ol>", "a": 0.90604, "tol": 0.002}, {"t": "num", "q": "Session duration ~ N(45, 12). Expected fraction above 60 s? (4 d.p.)", "e": "<ol class=\"steps\"><li>z.<div class=\"eq\">\\[\\frac{60-45}{12}=1.25\\]<\/div><\/li><li>Upper tail.<div class=\"eq\">\\[1-\\texttt{pnorm(1.25)}=0.1056\\]<\/div><\/li><\/ol>", "a": 0.10565, "tol": 0.0005}, {"t": "num", "q": "Same model: fraction between 40 s and 60 s? (4 d.p.)", "e": "<ol class=\"steps\"><li>In R.<div class=\"eq\">\\[\\texttt{pnorm(60,45,12)-pnorm(40,45,12)}\\]<\/div><\/li><li>Result.<div class=\"eq\">\\[0.8944-0.3385=0.5559\\]<\/div><\/li><\/ol>", "a": 0.555889, "tol": 0.0005}, {"t": "num", "q": "Bugs fixed ~ Binomial(20, 0.8). P(exactly 18)? (4 d.p.)", "e": "<ol class=\"steps\"><li>dbinom.<div class=\"eq\">\\[\\binom{20}{18}0.8^{18}0.2^2=0.1369\\]<\/div><\/li><\/ol>", "a": 0.136909, "tol": 0.0005}, {"t": "num", "q": "Poisson with λ = 4. P(X ≤ 2)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Sum or ppois.<div class=\"eq\">\\[e^{-4}\\left(1+4+\\tfrac{16}{2}\\right)=13e^{-4}=0.2381\\]<\/div><\/li><\/ol>", "a": 0.238103, "tol": 0.0005}, {"t": "num", "q": "312 of 520 support a policy. Upper bound of the 95% CI? (3 d.p.)", "e": "<ol class=\"steps\"><li>p̂.<div class=\"eq\">\\[\\frac{312}{520}=0.6\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.6(0.4)}{520}}=0.0215\\]<\/div><\/li><li>Upper.<div class=\"eq\">\\[0.6+1.96(0.0215)=0.642\\]<\/div><\/li><\/ol>", "a": 0.642108, "tol": 0.002}, {"t": "num", "q": "Same data, H₀: p = 0.5. z statistic? (2 d.p.)", "e": "<ol class=\"steps\"><li>SE with p₀.<div class=\"eq\">\\[\\sqrt{\\frac{0.25}{520}}=0.0219\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.1}{0.0219}=4.56\\]<\/div><\/li><\/ol>", "a": 4.560702, "tol": 0.03}, {"t": "num", "q": "Group A: 45/300, group B: 30/300. Two-sided p-value for H₀: p_A = p_B? (3 d.p.)", "e": "<ol class=\"steps\"><li>Pooled.<div class=\"eq\">\\[\\frac{75}{600}=0.125\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\sqrt{0.125(0.875)\\left(\\tfrac{2}{300}\\right)}=0.0270\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.15-0.10}{0.0270}=1.85\\]<\/div><\/li><li>p-value.<div class=\"eq\">\\[2\\times\\texttt{pnorm(1.85,lower.tail=FALSE)}=0.064\\]<\/div><\/li><\/ol>", "a": 0.064078, "tol": 0.003}, {"t": "mc", "q": "A Type II error is…", "e": "<ol class=\"steps\"><li>Type II = missing a real effect (β).<\/li><\/ol>", "o": ["Rejecting a true H₀", "Failing to reject H₀ when Hₐ is true", "Using the wrong test", "Choosing α too small"], "a": 1}, {"t": "num", "q": "n = 25, x̄ = 52.3, s = 6.5, H₀: μ = 50 (two-sided). p-value? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\frac{6.5}{5}=1.3\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{2.3}{1.3}=1.769\\]<\/div><\/li><li>p-value, df = 24.<div class=\"eq\">\\[2\\times\\texttt{pt(1.769, 24, lower.tail=FALSE)}=0.090\\]<\/div><\/li><\/ol>", "a": 0.089563, "tol": 0.003}, {"t": "num", "q": "summary(lm): intercept 120, slope −2.4. Predict y at x = 15.", "e": "<ol class=\"steps\"><li>Plug in.<div class=\"eq\">\\[120-2.4(15)=84\\]<\/div><\/li><\/ol>", "a": 84.0, "tol": 0.01}, {"t": "num", "q": "Same model, R² = 0.64. Correlation R?", "e": "<ol class=\"steps\"><li>R has the sign of the slope.<div class=\"eq\">\\[R=-\\sqrt{0.64}=-0.8\\]<\/div><\/li><\/ol>", "a": -0.8, "tol": 0.001}, {"t": "mc", "q": "Compare average salaries of randomly sampled engineers and teachers. Method?", "e": "<ol class=\"steps\"><li>Numerical outcome, two independent groups.<\/li><\/ol>", "o": ["Paired t", "Two-sample t", "Two-proportion z", "Regression"], "a": 1}]}, {"id": "B", "title": "Practice Test B", "qs": [{"t": "mc", "q": "A satisfaction rating of low / medium / high is…", "e": "<ol class=\"steps\"><li>Ordered categories → ordinal.<\/li><\/ol>", "o": ["Nominal", "Ordinal", "Discrete", "Continuous"], "a": 1}, {"t": "mc", "q": "A hospital splits patients by ward and randomly samples 10 per ward. Method?", "e": "<ol class=\"steps\"><li>Random sample within every group → stratified.<\/li><\/ol>", "o": ["Cluster", "Stratified", "Multistage", "Simple random"], "a": 1}, {"t": "num", "q": "<code>x &lt;- c(4, 8, 6, 5, 3, 7, 9, 6)<\/code>. Sample variance?", "e": "<ol class=\"steps\"><li>Mean.<div class=\"eq\">\\[\\frac{48}{8}=6\\]<\/div><\/li><li>Squared deviations.<div class=\"eq\">\\[4+4+0+1+9+1+9+0=28\\]<\/div><\/li><li>Divide by 7.<div class=\"eq\">\\[s^2=4\\]<\/div><\/li><\/ol>", "a": 4.0, "tol": 0.01}, {"t": "mc", "q": "Q₁ = 20, Q₃ = 35. Is 60 an outlier by the 1.5·IQR rule?", "e": "<ol class=\"steps\"><li>Upper fence.<div class=\"eq\">\\[35+1.5(15)=57.5<60\\]<\/div><\/li><\/ol>", "o": ["Yes (fence 57.5)", "No (fence 65)", "No (fence 60)", "Cannot tell"], "a": 0}, {"t": "mc", "q": "Mean = 3.1, median = 4.2. Shape?", "e": "<ol class=\"steps\"><li>Mean pulled below the median by a long left tail.<\/li><\/ol>", "o": ["Right-skewed", "Left-skewed", "Symmetric", "Uniform"], "a": 1}, {"t": "num", "q": "Laptops: Mac 80 satisfied / 20 not; Windows 120 / 80. P(satisfied | Windows)?", "e": "<ol class=\"steps\"><li>Windows row.<div class=\"eq\">\\[\\frac{120}{200}=0.6\\]<\/div><\/li><\/ol>", "a": 0.6, "tol": 0.001}, {"t": "num", "q": "Same table: P(Mac | satisfied)?", "e": "<ol class=\"steps\"><li>Satisfied column total = 200.<div class=\"eq\">\\[\\frac{80}{200}=0.4\\]<\/div><\/li><\/ol>", "a": 0.4, "tol": 0.001}, {"t": "num", "q": "Prevalence 2%, sensitivity 90%, false-positive rate 10%. P(disease | positive)? (3 d.p.)", "e": "<ol class=\"steps\"><li>Paths.<div class=\"eq\">\\[0.02(0.9)=0.018,\\quad0.98(0.1)=0.098\\]<\/div><\/li><li>Bayes.<div class=\"eq\">\\[\\frac{0.018}{0.116}=0.155\\]<\/div><\/li><\/ol>", "a": 0.155172, "tol": 0.002}, {"t": "num", "q": "X ~ N(70, 8). Percentile of x = 82 (as a proportion, 4 d.p.)?", "e": "<ol class=\"steps\"><li>z.<div class=\"eq\">\\[\\frac{82-70}{8}=1.5\\]<\/div><\/li><li>Area left.<div class=\"eq\">\\[\\texttt{pnorm(1.5)}=0.9332\\]<\/div><\/li><\/ol>", "a": 0.933193, "tol": 0.0005}, {"t": "num", "q": "X ~ N(500, 100). Cut-off for the top 5%? (1 d.p.)", "e": "<ol class=\"steps\"><li>95th percentile.<div class=\"eq\">\\[\\texttt{qnorm(0.95,500,100)}=500+1.645(100)=664.5\\]<\/div><\/li><\/ol>", "a": 664.485363, "tol": 0.2}, {"t": "mc", "q": "p = 0.2 per trial. R code for P(first success within 5 trials)?", "e": "<ol class=\"steps\"><li>R's geometric counts failures: at most 4.<\/li><\/ol>", "o": ["<code>pgeom(5, 0.2)<\/code>", "<code>pgeom(4, 0.2)<\/code>", "<code>dgeom(4, 0.2)<\/code>", "<code>1 - pgeom(5, 0.2)<\/code>"], "a": 1}, {"t": "num", "q": "Binomial(12, 0.25). P(X = 3)? (4 d.p.)", "e": "<ol class=\"steps\"><li>dbinom(3, 12, 0.25).<div class=\"eq\">\\[\\binom{12}{3}0.25^3 0.75^9=0.2581\\]<\/div><\/li><\/ol>", "a": 0.258104, "tol": 0.0005}, {"t": "num", "q": "180 of 400 agree. Lower bound of the 99% CI? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.45(0.55)}{400}}=0.0249\\]<\/div><\/li><li>Lower.<div class=\"eq\">\\[0.45-2.58(0.0249)=0.386\\]<\/div><\/li><\/ol>", "a": 0.385823, "tol": 0.002}, {"t": "mc", "q": "Test H₀: p = 0.1 with n = 60. Success–failure?", "e": "<ol class=\"steps\"><li>Use p₀ in a test.<div class=\"eq\">\\[60(0.1)=6<10\\]<\/div><\/li><\/ol>", "o": ["OK", "Fails: n·p₀ = 6 < 10", "Fails: n(1−p₀) = 54", "Not needed for tests"], "a": 1}, {"t": "num", "q": "p̂₁ = 0.62 (n = 200), p̂₂ = 0.50 (n = 250). Lower bound of the 95% CI for p₁ − p₂? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{0.62(0.38)}{200}+\\frac{0.5(0.5)}{250}}=0.0467\\]<\/div><\/li><li>Lower.<div class=\"eq\">\\[0.12-1.96(0.0467)=0.029\\]<\/div><\/li><\/ol>", "a": 0.028529, "tol": 0.002}, {"t": "num", "q": "Group 1: n = 40, x̄ = 78, s = 10; group 2: n = 35, x̄ = 72, s = 12. Two-sided p-value? (3 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\sqrt{\\frac{100}{40}+\\frac{144}{35}}=2.572\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{6}{2.572}=2.333\\]<\/div><\/li><li>df = min(39, 34) = 34.<div class=\"eq\">\\[2\\times\\texttt{pt(2.333,34,lower.tail=FALSE)}=0.026\\]<\/div><\/li><\/ol>", "a": 0.025703, "tol": 0.003}, {"t": "num", "q": "x̄ = 10, ȳ = 50, s_x = 2, s_y = 8, R = 0.6. Predicted y at x = 12? (1 d.p.)", "e": "<ol class=\"steps\"><li>Slope.<div class=\"eq\">\\[b_1=\\frac{8}{2}(0.6)=2.4\\]<\/div><\/li><li>Intercept.<div class=\"eq\">\\[b_0=50-2.4(10)=26\\]<\/div><\/li><li>Predict.<div class=\"eq\">\\[26+2.4(12)=54.8\\]<\/div><\/li><\/ol>", "a": 54.8, "tol": 0.05}, {"t": "num", "q": "Same line: observed y = 60 at x = 12. Residual?", "e": "<ol class=\"steps\"><li>Observed − predicted.<div class=\"eq\">\\[60-54.8=5.2\\]<\/div><\/li><\/ol>", "a": 5.2, "tol": 0.01}, {"t": "mc", "q": "Using a model fitted on x from 0–40 °C to predict at 70 °C is…", "e": "<ol class=\"steps\"><li>Outside the observed x range → extrapolation.<\/li><\/ol>", "o": ["Interpolation", "Extrapolation — unreliable", "Fine if R² is high", "A prediction interval"], "a": 1}]}, {"id": "C", "title": "Practice Test C", "qs": [{"t": "mc", "q": "Does screen time affect sleep quality? The explanatory variable is…", "e": "<ol class=\"steps\"><li>The variable believed to influence the other.<\/li><\/ol>", "o": ["Sleep quality", "Screen time", "The participant", "Both"], "a": 1}, {"t": "mc", "q": "Randomly choose 8 cities, then randomly choose 50 households in each. Method?", "e": "<ol class=\"steps\"><li>Random clusters, then random sampling inside.<\/li><\/ol>", "o": ["Cluster", "Stratified", "Multistage", "Simple random"], "a": 2}, {"t": "num", "q": "<code>h &lt;- c(6.5, 7, 5.5, 8, 7.5, 6, 7, 9, 5, 6.5)<\/code>. Median?", "e": "<ol class=\"steps\"><li>Sorted middle two: 6.5 and 7.<div class=\"eq\">\\[\\frac{6.5+7}{2}=6.75\\]<\/div><\/li><\/ol>", "a": 6.75, "tol": 0.001}, {"t": "num", "q": "Same h: sample SD? (3 d.p.)", "e": "<ol class=\"steps\"><li>In R.<div class=\"eq\">\\[\\texttt{sd(h)}=1.183\\]<\/div><\/li><\/ol>", "a": 1.183216, "tol": 0.002}, {"t": "num", "q": "Two dice: P(sum = 7)? (4 d.p.)", "e": "<ol class=\"steps\"><li>6 favourable of 36.<div class=\"eq\">\\[\\frac{6}{36}=0.1667\\]<\/div><\/li><\/ol>", "a": 0.166667, "tol": 0.0005}, {"t": "mc", "q": "P(A and B) = 0.12, P(A) = 0.3, P(B) = 0.4. Are A and B independent?", "e": "<ol class=\"steps\"><li>Check the product rule.<div class=\"eq\">\\[P(A)P(B)=0.12=P(A\\text{ and }B)\\]<\/div><\/li><\/ol>", "o": ["Yes, 0.3 × 0.4 = 0.12", "No", "Only if disjoint", "Cannot tell"], "a": 0}, {"t": "num", "q": "X takes 0, 1, 2, 3 with probabilities 0.1, 0.3, 0.4, 0.2. Var(X)? (2 d.p.)", "e": "<ol class=\"steps\"><li>Mean.<div class=\"eq\">\\[E(X)=0+0.3+0.8+0.6=1.7\\]<\/div><\/li><li>Variance.<div class=\"eq\">\\[(1.7^2)0.1+(0.7^2)0.3+(0.3^2)0.4+(1.3^2)0.2=0.81\\]<\/div><\/li><\/ol>", "a": 0.81, "tol": 0.005}, {"t": "num", "q": "Normal: about what percent lies between μ − σ and μ + 2σ? (no % sign)", "e": "<ol class=\"steps\"><li>68–95 rule halves.<div class=\"eq\">\\[34+34+13.5=81.5\\%\\]<\/div><\/li><\/ol>", "a": 81.5, "tol": 0.5}, {"t": "num", "q": "IQ ~ N(100, 15). P(85 < X < 130)? (4 d.p.)", "e": "<ol class=\"steps\"><li>In R.<div class=\"eq\">\\[\\texttt{pnorm(130,100,15)-pnorm(85,100,15)}=0.9772-0.1587=0.8186\\]<\/div><\/li><\/ol>", "a": 0.818595, "tol": 0.0005}, {"t": "num", "q": "Poisson λ = 2.5. P(X ≥ 1)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Complement of 0 events.<div class=\"eq\">\\[1-e^{-2.5}=0.9179\\]<\/div><\/li><\/ol>", "a": 0.917915, "tol": 0.0005}, {"t": "num", "q": "Binomial(10, 0.3). P(X ≥ 4)? (4 d.p.)", "e": "<ol class=\"steps\"><li>Complement.<div class=\"eq\">\\[\\texttt{1 - pbinom(3, 10, 0.3)}=0.3504\\]<\/div><\/li><\/ol>", "a": 0.350389, "tol": 0.0005}, {"t": "num", "q": "95 of 250, H₀: p = 0.3, two-sided. p-value? (4 d.p.)", "e": "<ol class=\"steps\"><li>p̂.<div class=\"eq\">\\[0.38\\]<\/div><\/li><li>SE with p₀.<div class=\"eq\">\\[\\sqrt{\\frac{0.3(0.7)}{250}}=0.0290\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.08}{0.0290}=2.76\\]<\/div><\/li><li>p.<div class=\"eq\">\\[2\\times\\texttt{pnorm(2.76,lower.tail=FALSE)}=0.0058\\]<\/div><\/li><\/ol>", "a": 0.005775, "tol": 0.0005}, {"t": "mc", "q": "A 95% CI for μ is (10.1, 14.7). Which is correct?", "e": "<ol class=\"steps\"><li>A CI is about the population parameter.<\/li><\/ol>", "o": ["95% of observations lie in it", "We are 95% confident μ is in it", "x̄ is in it with 95% probability", "μ = 12.4"], "a": 1}, {"t": "num", "q": "64/200 vs 48/200 succeed. Pooled z statistic? (2 d.p.)", "e": "<ol class=\"steps\"><li>Pooled.<div class=\"eq\">\\[\\frac{112}{400}=0.28\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\sqrt{0.28(0.72)(0.01)}=0.0449\\]<\/div><\/li><li>z.<div class=\"eq\">\\[\\frac{0.32-0.24}{0.0449}=1.78\\]<\/div><\/li><\/ol>", "a": 1.781742, "tol": 0.02}, {"t": "num", "q": "Paired differences <code>d &lt;- c(3, -1, 4, 2, 5, 0, 3, 2)<\/code>. T for H₀: μ_diff = 0? (2 d.p.)", "e": "<ol class=\"steps\"><li>Mean and SD.<div class=\"eq\">\\[\\bar d=2.25,\\ s_d=1.982\\]<\/div><\/li><li>SE.<div class=\"eq\">\\[\\frac{1.982}{\\sqrt8}=0.701\\]<\/div><\/li><li>T.<div class=\"eq\">\\[\\frac{2.25}{0.701}=3.21\\]<\/div><\/li><\/ol>", "a": 3.210777, "tol": 0.02}, {"t": "num", "q": "n = 16, x̄ = 12.4, s = 3.2. Upper bound of the 99% CI? (2 d.p.)", "e": "<ol class=\"steps\"><li>SE.<div class=\"eq\">\\[\\frac{3.2}{4}=0.8\\]<\/div><\/li><li>t*.<div class=\"eq\">\\[\\texttt{qt(0.995, 15)}=2.947\\]<\/div><\/li><li>Upper.<div class=\"eq\">\\[12.4+2.947(0.8)=14.76\\]<\/div><\/li><\/ol>", "a": 14.75737, "tol": 0.02}, {"t": "mc", "q": "summary(lm) reports Multiple R-squared 0.651. Meaning?", "e": "<ol class=\"steps\"><li>R² = share of variance in y explained by the model.<\/li><\/ol>", "o": ["65.1% of points are on the line", "65.1% of the variation in y is explained by x", "The slope is 0.651", "R = 0.651"], "a": 1}, {"t": "mc", "q": "Blood pressure of the same patients before and after a drug. Method?", "e": "<ol class=\"steps\"><li>Same subjects twice → paired.<\/li><\/ol>", "o": ["Two-sample t", "Paired t", "One-proportion z", "Regression"], "a": 1}, {"t": "mc", "q": "A residual plot shows a clear U-shape. Problem?", "e": "<ol class=\"steps\"><li>Curvature in residuals → a straight line misses the pattern.<\/li><\/ol>", "o": ["Non-constant variance", "Nonlinear relationship", "Dependent observations", "None"], "a": 1}, {"t": "mc", "q": "\"Statistically significant\" means…", "e": "<ol class=\"steps\"><li>Significant ≠ practically important; it only means p-value < α.<\/li><\/ol>", "o": ["The effect is large and important", "The p-value is below α", "H₀ is false for sure", "The CI contains 0"], "a": 1}]}];
+const EXAM_DATE = "2026-12-07T09:00:00+01:00";
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 <script>
-{
-const C = window.COURSE;
-const $ = s => document.querySelector(s);
-const app = $('#app');
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LESSONS = []; C.days.forEach((d, di) => d.lessons.forEach(l => { l.day = di; LESSONS.push(l); }));
-const LBY = Object.fromEntries(LESSONS.map(l => [l.id, l]));
-const TBY = Object.fromEntries(C.tests.map(t => [t.id, t]));
-
-/* ---------- state & saving ---------- */
-const skipSet = new Set();
-const blank = () => ({v:1, xp:0, lessons:{}, tests:{}, mistakes:{}, days:[], unlockTests:false, updated:0});
-let S = blank();
-try { const raw = localStorage.getItem('statpath'); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch(e) {}
-let dbRef = null, writing = false, pending = false, timer = null;
-function today(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function setSave(t){ $('#save').textContent = t; }
+(function(){
+"use strict";
+const MAXH=5, REGEN=30*60*1000, GOAL=50;
+const ICON={
+ fire:'<svg viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/><path fill="#ffc800" d="M12 13c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .2 1 .8 1.5 1.5 1.5 0-1.5-.5-2.5 0-3.5z"/></svg>',
+ fireOff:'<svg viewBox="0 0 24 24"><path fill="#ccc" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>',
+ gem:'<svg viewBox="0 0 24 24"><path fill="#ffc800" d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path fill="#ff4b4b" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+ heartOff:'<svg viewBox="0 0 24 24"><path fill="#e5e5e5" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ lock:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
+ learn:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10z"/></svg>',
+ practice:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
+ profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="currentColor"/><path fill="currentColor" d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 1 2 2 0 0 0-2-1H4z"/></svg>'
+};
+// ---------- content index ----------
+const LESSONS=[]; const Q={};
+UNITS.forEach((u,ui)=>u.lessons.forEach((l,li)=>{l.unit=u;l.ui=ui;l.li=li;l.idx=LESSONS.length;LESSONS.push(l);l.qs.forEach((q,qi)=>{q.id=l.id+"-"+qi;q.lesson=l;Q[q.id]=q;});}));
+TESTS.forEach(t=>t.qs.forEach((q,qi)=>{q.id="T"+t.id+"-"+qi;q.lesson=null;q.test=t;Q[q.id]=q;}));
+const allDone=()=>LESSONS.every(l=>S.done&&S.done[l.id]);
+// ---------- state ----------
+const LSKEY="statpath-progress-v1";
+function blank(){return {xp:0,hearts:MAXH,heartTs:Date.now(),streak:0,lastDay:"",dayXp:0,xpDay:"",done:{},mistakes:{},answered:0,correct:0,tests:{},unlockTests:false,updatedAt:0};}
+let S=blank();
+try{const c=JSON.parse(localStorage.getItem(LSKEY)||"null");if(c&&typeof c==="object")S=Object.assign(blank(),c);}catch(e){}
+let db=null, docRef=null, synced=false, writing=false, pending=false, saveTimer=null;
+function today(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d);}
+function refreshHearts(){
+ if(S.hearts>=MAXH){S.hearts=MAXH;return;}
+ const n=Math.floor((Date.now()-S.heartTs)/REGEN);
+ if(n>0){S.hearts=Math.min(MAXH,S.hearts+n);S.heartTs+=n*REGEN;if(S.hearts>=MAXH)S.heartTs=Date.now();}
+}
+function curStreak(){return (S.lastDay===today()||S.lastDay===yesterday())?S.streak:0;}
+function dayXp(){return S.xpDay===today()?S.dayXp:0;}
+function addXp(n){if(S.xpDay!==today()){S.xpDay=today();S.dayXp=0;}S.dayXp+=n;S.xp+=n;}
+function bumpStreak(){const t=today();if(S.lastDay===t)return;S.streak=(S.lastDay===yesterday())?S.streak+1:1;S.lastDay=t;}
+function loseHeart(){if(S.hearts>=MAXH)S.heartTs=Date.now();S.hearts=Math.max(0,S.hearts-1);}
 function save(){
-  S.updated = Date.now();
-  try { localStorage.setItem('statpath', JSON.stringify(S)); } catch(e) {}
-  if (!dbRef) return;
-  clearTimeout(timer); timer = setTimeout(flush, 500);
+ S.updatedAt=Date.now();
+ try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}
+ if(!docRef)return;
+ clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200);
 }
 async function flush(){
-  if (!dbRef) return;
-  if (writing){ pending = true; return; }
-  writing = true; setSave('Saving…');
-  try { await dbRef.set(JSON.parse(JSON.stringify(S))); setSave('Progress saved to your account'); }
-  catch(e){ setSave(e && e.code === 'quota_exceeded' ? 'Account storage full — saved on this device' : 'Saved on this device (sync failed)'); }
-  writing = false; if (pending){ pending = false; flush(); }
+ if(!docRef)return;
+ if(writing){pending=true;return;}
+ writing=true;
+ try{await docRef.set(JSON.parse(JSON.stringify(S)));synced=true;}
+ catch(e){if(e&&e.code==="unavailable"){setTimeout(flush,1500+Math.random()*1500);}else if(e&&(e.code==="invalid_argument"||e.code==="revoked")){docRef=null;synced=false;}}
+ writing=false;
+ if(pending){pending=false;flush();}
+ if(view==="profile")render();
 }
-
-const SAMPLE = null;
-
-function markDay(){ const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 60) S.days = S.days.slice(-60); } }
-function streak(){
-  const set = new Set(S.days); let n = 0; const d = new Date();
-  if (!set.has(today())) d.setDate(d.getDate()-1);
-  for(;;){ const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if (set.has(k)) { n++; d.setDate(d.getDate()-1); } else break; }
-  return n;
+async function initSync(){
+ try{
+  if(!window.claude||!window.claude.use)return;
+  const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(!d||!u)return;
+  const id=await u.id(); if(!id)return;
+  db=d; docRef=db.doc("data/users/"+id+"/progress");
+  const snap=await Promise.race([docRef.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
+  if(snap.exists){
+   const r=snap.data()||{};
+   if((r.updatedAt||0)>(S.updatedAt||0)){S=Object.assign(blank(),JSON.parse(JSON.stringify(r)));try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}}
+   else if((S.updatedAt||0)>(r.updatedAt||0)){flush();}
+   synced=true;
+  } else if(S.updatedAt){flush();} else {synced=true;}
+  if(!lessonState)render();
+ }catch(e){ if(!docRef)return; }
 }
-function header(){
-  $('#xp').textContent = S.xp; $('#streak').textContent = streak();
-  const ms = new Date(C.exam) - new Date(); const t0 = new Date(); t0.setHours(0,0,0,0); const e0 = new Date(C.exam); e0.setHours(0,0,0,0); const days = Math.round((e0 - t0)/86400000);
-  $('#cd').textContent = ms <= 0 || days === 0 ? 'Exam day' : days + (days === 1 ? ' day' : ' days') + ' to exam';
+// ---------- helpers ----------
+function typeset(){const a=document.getElementById("app");if(window.MathJax&&MathJax.typesetPromise&&a){MathJax.typesetPromise([a]).catch(()=>{});}}
+window.__typeset=typeset;
+function parseNum(v){v=String(v).trim().replace(",",".").replace(/[%\s€$]/g,"");const m=v.match(/^(-?[\d.]+)\/([\d.]+)$/);if(m)return +m[1]/+m[2];return v===""?NaN:Number(v);}
+function numOk(q,v){const x=parseNum(v);if(isNaN(x))return false;const t=Math.max(q.tol||0,1e-9)+1e-9;if(Math.abs(x-q.a)<=t)return true;return Math.abs(q.a)<=1&&Math.abs(x/100-q.a)<=t;}
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function unlocked(l){return l.idx===0||!!S.done[LESSONS[l.idx-1].id];}
+function norm(s){return String(s).toLowerCase().replace(/\s+/g," ").trim();}
+// ---------- views ----------
+let view="learn"; let lessonState=null;
+function topbar(){
+ refreshHearts();
+ const st=curStreak();
+ return `<div class="top"><div class="brand">StatPath</div><div class="stats">
+ <div class="stat" title="Day streak">${st?ICON.fire:ICON.fireOff}<span style="color:${st?"#ff9600":"#afafaf"}">${st}</span></div>
+ <div class="stat" title="XP">${ICON.gem}<span style="color:#e6a800">${S.xp}</span></div>
+ <div class="stat" title="Hearts" data-act="hearts">${ICON.heart}<span style="color:var(--red)">${S.hearts}</span></div></div></div>`;
 }
-function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); }
-function typeset(el){ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(()=>{}); else setTimeout(() => typeset(el), 400); }
-
-/* ---------- unlock logic ---------- */
-const isDone = id => !!S.lessons[id];
-function unlocked(i){ return i === 0 || isDone(LESSONS[i-1].id) || isDone(LESSONS[i].id) || skipSet.has(LESSONS[i].id); }
-const allDone = () => LESSONS.every(l => isDone(l.id));
-
-/* ---------- Ask Claude ---------- */
-function askBox(ctxFn, open){
-  const d = document.createElement('details'); d.className = 'ask'; d.hidden = !SAMPLE; if (open) d.open = true;
-  d.innerHTML = '<summary>Ask Claude about this</summary><textarea placeholder="e.g. Why do we divide by n − 1 here?"></textarea><button class="btn ghost" type="button">Ask</button><div class="ans" aria-live="polite"></div>';
-  const ta = d.querySelector('textarea'), b = d.querySelector('button'), out = d.querySelector('.ans');
-  let ctl = null;
-  b.onclick = async () => {
-    const q = ta.value.trim(); if (!q || !SAMPLE) return;
-    if (ctl) ctl.abort(); ctl = new AbortController();
-    b.disabled = true; out.textContent = 'Thinking…';
-    const prompt = 'You are a patient statistics tutor for a first-year university course "Statistics and Probability in Computer Science" (IMC Krems, based on OpenIntro Statistics, R/RStudio used). ' +
-      'Answer the student briefly and clearly. Show calculations as numbered steps, one short sentence per step followed by the equation. Write math in LaTeX using \\( \\) for inline and \\[ \\] for display. Give R code where useful. No markdown headings.\n\nCONTEXT:\n' + ctxFn() + '\n\nSTUDENT QUESTION:\n' + q;
-    try {
-      const r = await SAMPLE(prompt, {signal: ctl.signal, cache:false, onText: ({text}) => { out.textContent = text; }});
-      render(out, r.text);
-    } catch(e) { out.textContent = e && e.code === 'rate_limited' ? 'Too many questions at once — try again in a minute.' : e && e.code === 'not_granted' ? 'Asking Claude is not enabled in this view.' : 'Could not get an answer right now.'; }
-    b.disabled = false;
-  };
-  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) b.click(); e.stopPropagation(); });
-  return d;
+function navbar(){
+ const b=(v,ic,t)=>`<button class="${view===v?"on":""}" data-nav="${v}">${ICON[ic]}${t}</button>`;
+ return `<nav class="nav"><div class="in">${b("learn","learn","Learn")}${b("practice","practice","Practice")}${b("profile","profile","Profile")}</div></nav>`;
 }
-function render(el, text){
-  let h = esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
-  h = h.split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
-  el.innerHTML = h; typeset(el);
-}
-const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g,' ').trim(); };
-
-/* ---------- HOME ---------- */
-function home(){
-  header();
-  const doneN = LESSONS.filter(l => isDone(l.id)).length;
-  const firstOpen = LESSONS.findIndex(l => !isDone(l.id));
-  const mN = Object.keys(S.mistakes).length;
-  let h = `<h1>Statistics &amp; Probability — exam path</h1>
-  <p class="lead">Five study days, ${LESSONS.length} lessons, then three timed practice tests before Monday's exam.</p>
-  <div class="meter" aria-label="Course progress"><i style="width:${Math.round(doneN/LESSONS.length*100)}%"></i></div>
-  <div class="stats">
-   <div class="stat"><div class="n">${doneN}/${LESSONS.length}</div><div class="l">lessons finished</div></div>
-   <div class="stat"><div class="n">${Object.keys(S.tests).length}/3</div><div class="l">practice tests taken</div></div>
-   <div class="stat"><div class="n">${mN}</div><div class="l">mistakes to review</div></div>
-  </div>
-  <div class="actions" style="margin:12px 0 0">
-   ${firstOpen >= 0 ? `<button class="btn y" data-go="l-${LESSONS[firstOpen].id}">${doneN ? 'Continue' : 'Start'}: ${esc(LESSONS[firstOpen].title)}</button>` : `<button class="btn y" data-go="test-A">Go to practice tests</button>`}
-   ${mN ? `<button class="btn ghost" data-go="mistakes">Review ${mN} mistake${mN>1?'s':''}</button>` : ''}
-  </div>`;
-  C.days.forEach((d, di) => {
-    const ls = d.lessons; const dn = ls.filter(l => isDone(l.id)).length;
-    h += `<section class="day"><div class="dayhead"><span class="tag">Day ${di+1}</span><h2>${esc(d.title)}</h2><small>${esc(d.sub)} · ${dn}/${ls.length}</small></div><div class="path">`;
-    ls.forEach(l => {
-      const i = LESSONS.indexOf(l), done = isDone(l.id), un = unlocked(i), nx = i === firstOpen;
-      const best = done ? S.lessons[l.id].best : null;
-      h += `<button class="stone ${done?'done':''} ${un?'':'lock'} ${nx?'next':''}" data-go="l-${l.id}"><span class="o">${done ? '✓' : un ? esc(l.id.split('-')[1]) : '🔒'}</span><span class="t">${esc(l.title)}<span class="s">${done ? 'Best ' + best + '% first try' : un ? l.qs.length + ' questions' : 'Locked'}</span></span></button>`;
-    });
-    h += `</div></section>`;
+function learnView(){
+ const dx=dayXp();
+ const dleft=Math.round((new Date(EXAM_DATE).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/86400000);
+ let h=(dleft>=0?`<div class="goal" style="justify-content:space-between"><span>📅 Exam</span><b style="color:var(--blue)">${dleft===0?"today":dleft===1?"tomorrow":"in "+dleft+" days"}</b></div>`:"")+`<div class="goal">${ICON.gem.replace("<svg","<svg style='width:30px;height:30px;flex:none'")}<div style="flex:1"><div style="font-size:14px;margin-bottom:6px">Daily goal · ${Math.min(dx,GOAL)}/${GOAL} XP</div><div class="bar"><i style="width:${Math.min(100,dx/GOAL*100)}%"></i></div></div></div>`;
+ const next=LESSONS.find(l=>!S.done[l.id]);
+ UNITS.forEach((u,ui)=>{
+  h+=`<div class="unit-h" style="background:${u.color}"><small>Unit ${ui+1}</small><b>${esc(u.title)}</b><p>${esc(u.desc)}</p></div><div class="path">`;
+  u.lessons.forEach((l,li)=>{
+   const ok=unlocked(l), done=S.done[l.id], cur=next&&next.id===l.id;
+   const off=[0,60,-60,40,-40][li%5];
+   h+=`<div class="node ${ok?"":"locked"} ${cur?"cur":""}" style="transform:translateX(${off}px)">
+    ${cur?`<div class="start-tip">START</div>`:""}
+    <button class="circle" style="background:${u.color}" data-lesson="${l.id}" aria-label="${esc(l.title)}">${done?ICON.check:ok?ICON.star:ICON.lock}</button>
+    ${done&&done.perfect?`<span class="crown">PERFECT</span>`:""}
+    <div class="lbl">${esc(l.title)}</div></div>`;
   });
-  const open = allDone() || S.unlockTests;
-  h += `<section class="gate ${open?'':'locked'}"><h2>Final: practice tests</h2>
-   <p class="lead" style="margin:6px 0 0">${open ? 'Exam conditions: 90 minutes, slides and cheat sheet allowed, R open. Answers are shown only after you submit.' : 'Unlocks when every lesson is finished.'}</p>
-   <div class="tests">${C.tests.map(t => { const r = S.tests[t.id]; const best = r ? Math.max(...r.map(x => x.pct)) : null;
-     return `<button class="tcard" data-go="test-${t.id}" ${open?'':'disabled'}><b>${esc(t.title)}</b><span>${t.qs.length} questions${best!==null ? ' · best ' + best + '%' : ''}</span></button>`; }).join('')}</div>
-   ${open ? '' : '<p style="margin:12px 0 0"><button class="link" id="early">Unlock the tests early</button></p>'}
-  </section>`;
-  h += `<p class="hist" style="margin:-30px 0 50px">Progress is stored in this browser only. <button class="link" id="exp">Copy progress code</button> · <button class="link" id="imp">Load progress code</button> · <button class="link" id="rst">Reset</button></p><div id="io"></div>`;
-  app.innerHTML = h;
-  $('#exp').onclick = async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(code); toast('Progress code copied'); } catch(e) { $('#io').innerHTML = '<textarea class="numin" style="max-width:100%;height:90px;font-size:12px" readonly>' + esc(code) + '</textarea>'; } };
-  $('#imp').onclick = () => { $('#io').innerHTML = '<textarea class="numin" id="code" style="max-width:100%;height:90px;font-size:12px" placeholder="Paste your progress code"></textarea><div class="actions"><button class="btn" id="load">Load</button></div>'; $('#load').onclick = () => { try { S = Object.assign(blank(), JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))))); save(); toast('Progress loaded'); home(); } catch(e) { toast('That code is not valid'); } }; };
-  $('#rst').onclick = () => { const b = $('#rst'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to erase all progress'; return; } S = blank(); save(); home(); };
-  const e = $('#early'); if (e) e.onclick = () => { S.unlockTests = true; save(); home(); };
+  h+=`</div>`;
+ });
+ const open=allDone()||S.unlockTests;
+ h+=`<div class="unit-h" style="background:#ffc800"><small>Final</small><b>Practice tests</b><p>${open?"90 min each · exam conditions · results at the end":"Unlocks after the last lesson (or unlock early in Practice)"}</p></div><div class="path">`;
+ TESTS.forEach((t,ti)=>{const r=(S.tests||{})[t.id];const best=r&&r.length?Math.max(...r.map(x=>x.pct)):null;const off=[0,60,-60][ti%3];
+  h+=`<div class="node ${open?"":"locked"}" style="transform:translateX(${off}px)"><button class="circle trophy" data-test="${t.id}" aria-label="${esc(t.title)}">${open?"🏆":ICON.lock}</button>${best!==null?`<span class="crown">${best}%</span>`:""}<div class="lbl">${esc(t.title)}</div></div>`;});
+ h+=`</div>`;
+ return h;
 }
-
-/* ---------- LESSON / MISTAKE SESSION ---------- */
-let L = null;
-function startLesson(id){
-  const l = LBY[id]; if (!l) return go('home');
-  const i = LESSONS.indexOf(l);
-  if (!unlocked(i)) {
-    app.innerHTML = `<div class="card" style="margin-top:24px"><h2>Locked: ${esc(l.title)}</h2><p>Finish the previous lesson first — the course builds step by step.</p><div class="actions"><button class="btn" data-go="home">Back to the path</button><button class="btn ghost" id="jump">Open it anyway</button></div></div>`;
-    $('#jump').onclick = () => { skipSet.add(id); startLearn(l); };
-    return;
-  }
-  startLearn(l);
+function practiceView(){
+ const mk=Object.keys(S.mistakes).filter(k=>Q[k]);
+ const doneQs=LESSONS.filter(l=>S.done[l.id]).reduce((a,l)=>a+l.qs.length,0);
+ refreshHearts();
+ let wait="";
+ if(S.hearts<MAXH){const ms=REGEN-((Date.now()-S.heartTs)%REGEN);wait=`Next heart in ${Math.ceil(ms/60000)} min.`;}
+ return `<h2>Practice</h2>
+ <div class="card"><h3>Fix your mistakes</h3><p>${mk.length?`${mk.length} question${mk.length>1?"s":""} you got wrong. Answer each correctly to clear it. No hearts lost, +1 heart when finished.`:"No mistakes saved yet – they'll appear here when you get something wrong."}</p>
+ <button class="btn red" data-act="mistakes" ${mk.length?"":"disabled"}>Review ${mk.length||""} mistakes</button></div>
+ <div class="card"><h3>Mixed review</h3><p>${doneQs?"10 random questions from lessons you've finished. No hearts lost, +1 heart when finished.":"Finish a lesson first to unlock mixed review."}</p>
+ <button class="btn blue" data-act="mixed" ${doneQs?"":"disabled"}>Start review</button></div>
+ <div class="card"><h3>Practice tests</h3><p>${TESTS.length} timed tests (90 min, ${TESTS.reduce((a,t)=>a+t.qs.length,0)} exam-style questions). No feedback until you finish, then a full review with worked solutions.</p>
+ ${(allDone()||S.unlockTests)?TESTS.map(t=>`<button class="btn blue" style="margin-top:10px" data-test="${t.id}">${esc(t.title)}</button>`).join(""):`<button class="btn ghost" data-act="unlock">Unlock tests early</button>`}</div>
+ <div class="card"><h3>R cheat sheet</h3><p>Two-page printable summary with every formula and R command.</p><a class="btn ghost" style="text-align:center;text-decoration:none" href="materials/Stats_R_Cheat_Sheet.pdf" target="_blank" rel="noopener">Open cheat sheet (PDF)</a></div>
+ <div class="card"><h3>Hearts</h3><div class="hearts-row">${Array.from({length:MAXH},(_,i)=>i<S.hearts?ICON.heart:ICON.heartOff).join("")}</div><p class="center" style="margin:0">${S.hearts<MAXH?`You lose a heart for each wrong answer in a lesson. ${wait}`:"Full hearts! Each wrong answer in a lesson costs one."}</p></div>`;
 }
-function startLearn(l){
-  L = {kind:'lesson', l, queue: l.qs.map((q,i)=>({q, key: l.id+'#'+i, first:true})), firstRight:0, total:l.qs.length, pos:0, xp:0, answered:0};
-  app.innerHTML = `<div class="lhead"><button class="x" data-go="home" aria-label="Close">✕</button><div class="meter"><i style="width:0%"></i></div></div>
-  <div class="card"><h2>${esc(l.title)}</h2>
-   <div class="meta"><span class="chip">Day ${l.day+1}</span><span class="chip">Slides: ${esc(l.slides)}</span><a class="chip" href="${esc(l.video)}" target="_blank" rel="noopener">▶ Watch a video on this</a></div>
-   <div class="teach">${l.teach}</div></div>
-  <div class="actions"><button class="btn y" id="go">Practice — ${l.qs.length} questions</button></div>`;
-  const card = app.querySelector('.card'); card.appendChild(askBox(() => 'Lesson: ' + l.title + '\n' + strip(l.teach), false));
-  typeset(card);
-  $('#go').onclick = () => nextQ();
+function profileView(){
+ const doneN=Object.keys(S.done).filter(k=>LESSONS.some(l=>l.id===k)).length;
+ const acc=S.answered?Math.round(S.correct/S.answered*100):0;
+ let h=`<h2>Your progress</h2>
+ <div class="sync"><span class="dot ${docRef&&synced?"on":""}"></span>${docRef?(synced?"Synced across your devices":"Syncing…"):"Saved in this browser"}</div>
+ <div class="statgrid"><div><b>${curStreak()}</b><span>Day streak</span></div><div><b>${S.xp}</b><span>Total XP</span></div>
+ <div><b>${doneN}/${LESSONS.length}</b><span>Lessons done</span></div><div><b>${acc}%</b><span>Accuracy</span></div></div>
+ <div class="card ubar"><h3>Units</h3>`;
+ UNITS.forEach(u=>{const d=u.lessons.filter(l=>S.done[l.id]).length;h+=`<div class="prow">${esc(u.title)}<span>${d}/${u.lessons.length}</span></div><div class="bar"><i style="width:${d/u.lessons.length*100}%;background:${u.color}"></i></div>`;});
+ h+=`</div>`;
+ const tr=TESTS.map(t=>{const r=(S.tests||{})[t.id]||[];return `<div class="prow">${esc(t.title)}<span>${r.length?"best "+Math.max(...r.map(x=>x.pct))+"% · "+r.length+" attempt"+(r.length>1?"s":""):"not taken"}</span></div>`;}).join("");
+ h+=`<div class="card"><h3>Practice tests</h3>${tr}</div>
+ <div class="card"><h3>Move your progress</h3><p>Progress is stored in this browser. Copy the code here and load it on another device.</p><button class="btn blue" data-act="export">Copy progress code</button><button class="btn ghost" style="margin-top:10px" data-act="import">Load progress code</button><div id="io" style="margin-top:10px"></div></div>
+ <button class="btn ghost" data-act="reset">Reset progress</button>`;
+ return h;
 }
-function startMistakes(){
-  const keys = Object.keys(S.mistakes);
-  if (!keys.length){ app.innerHTML = `<div class="card done" style="margin-top:24px"><div class="big">0</div><p>No mistakes waiting. Nice.</p><button class="btn" data-go="home">Back to the path</button></div>`; return; }
-  const queue = keys.map(k => { const [src, n] = k.split('#'); const q = (LBY[src] ? LBY[src].qs : TBY[src.slice(2)]?.qs || [])[+n]; return q ? {q, key:k, first:true, src} : null; }).filter(Boolean);
-  L = {kind:'mistakes', l:{title:'Mistakes review', video:'', id:'mistakes'}, queue, firstRight:0, total:queue.length, pos:0, xp:0, answered:0};
-  nextQ();
+function render(){
+ if(lessonState)return renderLesson();
+ const app=$("#app");
+ const body=view==="learn"?learnView():view==="practice"?practiceView():profileView();
+ app.innerHTML=topbar()+`<div class="main">${body}</div>`+navbar();
+ if(view==="learn"){const c=document.querySelector(".node.cur");if(c&&!render.scrolled){render.scrolled=true;setTimeout(()=>c.scrollIntoView({block:"center"}),50);}}
+ typeset();
 }
-function qHTML(q){
-  if (q.t === 'mc') return `<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
-  return `<input class="numin" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer">`;
+// ---------- modal ----------
+function modal(html){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="sheet">${html}</div>`;m.addEventListener("click",e=>{if(e.target===m)m.remove();});document.body.appendChild(m);return m;}
+// ---------- lessons ----------
+function startLesson(l){
+ refreshHearts();
+ if(S.hearts<=0){outOfHearts();return;}
+ lessonState={mode:"lesson",lesson:l,theory:l.theory,tIdx:0,phase:l.theory.length?"theory":"q",queue:shuffle(l.qs),total:l.qs.length,cleared:0,mistakes:0,xp:0,firstTry:new Set()};
+ newQ();render();
 }
-function parseNum(s){
-  s = String(s).trim().replace(',', '.').replace(/[%\s€$]/g,'');
-  const m = s.match(/^(-?[\d.]+)\/([\d.]+)$/); if (m) return +m[1] / +m[2];
-  return s === '' ? NaN : Number(s);
+function startPractice(kind){
+ let qs;
+ if(kind==="mistakes")qs=shuffle(Object.keys(S.mistakes).filter(k=>Q[k]).map(k=>Q[k])).slice(0,15);
+ else qs=shuffle(LESSONS.filter(l=>S.done[l.id]).flatMap(l=>l.qs)).slice(0,10);
+ if(!qs.length)return;
+ lessonState={mode:kind,lesson:null,theory:[],tIdx:0,phase:"q",queue:qs,total:qs.length,cleared:0,mistakes:0,xp:0,firstTry:new Set()};
+ newQ();render();
 }
-function checkNum(q, v){ const x = parseNum(v); if (isNaN(x)) return null; const tol = Math.max(q.tol, 1e-9);
-  if (Math.abs(x - q.a) <= tol + 1e-9) return true;
-  if (Math.abs(q.a) <= 1 && Math.abs(x/100 - q.a) <= tol + 1e-9) return true; // typed a percentage
-  return false; }
-function nextQ(){
-  if (!L.queue.length) return finish();
-  const it = L.queue[0], q = it.q; let sel = null;
-  const pct = Math.round(L.answered / (L.total + 0.0001) * 100);
-  app.innerHTML = `<div class="lhead"><button class="x" data-go="home" aria-label="Close">✕</button><div class="meter"><i style="width:${Math.min(pct,100)}%"></i></div></div>
-   <div class="card"><div class="meta"><span class="chip">${esc(L.l.title)}</span>${it.first ? '' : '<span class="chip y">Try again</span>'}</div>
-   <p class="q">${q.q}</p>${qHTML(q)}</div>
-   <div id="fbx"></div>
-   <div class="actions"><button class="btn" id="chk" disabled>Check</button></div>`;
-  const card = app.querySelector('.card'); typeset(card);
-  const chk = $('#chk');
-  if (q.t === 'mc') app.querySelectorAll('.opt').forEach(b => b.onclick = () => { app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; chk.disabled = false; });
-  else { const inp = app.querySelector('.numin'); inp.focus(); inp.oninput = () => { chk.disabled = inp.value.trim() === ''; }; inp.onkeydown = e => { if (e.key === 'Enter' && !chk.disabled) { e.preventDefault(); chk.click(); } }; }
-  chk.onclick = () => {
-    let ok;
-    if (q.t === 'mc') ok = sel === q.a;
-    else { ok = checkNum(q, app.querySelector('.numin').value); if (ok === null) { toast('Type a number, e.g. 0.25 or 1/4'); return; } app.querySelector('.numin').disabled = true; }
-    if (q.t === 'mc') app.querySelectorAll('.opt').forEach(b => { b.disabled = true; const i = +b.dataset.i; if (i === q.a) b.classList.add('right'); else if (i === sel) b.classList.add('wrong'); });
-    L.queue.shift();
-    if (ok) { L.answered++; if (it.first) { L.firstRight++; L.xp += 10; } else L.xp += 5; if (L.kind === 'mistakes') delete S.mistakes[it.key]; }
-    else { S.mistakes[it.key] = 1; L.queue.push(Object.assign({}, it, {first:false})); }
-    save();
-    showFb(q, ok, it);
-  };
+function startTest(id){
+ const t=TESTS.find(x=>x.id===id);if(!t)return;
+ lessonState={mode:"test",test:t,lesson:null,theory:[],tIdx:0,phase:"q",queue:t.qs.slice(),total:t.qs.length,cleared:0,mistakes:0,xp:0,firstTry:new Set(),log:[],start:Date.now()};
+ newQ();render();
 }
-function fbHTML(q, ok){
-  const right = q.t === 'mc' ? q.o[q.a] : String(q.a);
-  return `<div class="fb ${ok?'ok':'no'}"><p class="v">${ok ? 'Correct!' : 'Not quite.'}</p>${ok ? '' : `<p style="margin:0">Correct answer: <b>${right}</b>${q.t==='num' ? ` <span class="hist">(±${q.tol} accepted)</span>` : ''}</p>`}
-   <ol class="steps">${q.ex.map(s => `<li>${s[0]}${s[1] ? `<span class="eq">\\[${s[1]}\\]</span>` : ''}</li>`).join('')}</ol></div>`;
+function clock(){const L=lessonState;const s=5400-Math.floor((Date.now()-L.start)/1000);const a=Math.abs(s);return (s<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0");}
+function givenText(c){const q=c.q;if(q.t==="mc")return c.sel===null?"—":q.o[c.sel];return c.input.trim()?esc(c.input):"—";}
+function finishTest(){
+ const L=lessonState;const right=L.log.filter(x=>x.ok).length;const pct=Math.round(right/L.total*100);const secs=Math.round((Date.now()-L.start)/1000);
+ S.tests=S.tests||{};(S.tests[L.test.id]=S.tests[L.test.id]||[]).push({pct,right,at:Date.now(),secs});
+ L.xp=right*2+10;addXp(L.xp);bumpStreak();save();L.phase="testdone";L.pct=pct;L.right=right;L.secs=secs;render();if(pct>=80)confetti();
 }
-function showFb(q, ok, it){
-  const box = $('#fbx'); box.innerHTML = fbHTML(q, ok);
-  const fb = box.firstElementChild;
-  const lesson = LBY[it.key.split('#')[0]];
-  if (lesson) { const p = document.createElement('p'); p.style.margin = '10px 0 0'; p.innerHTML = `<a href="${esc(lesson.video)}" target="_blank" rel="noopener">▶ Video on “${esc(lesson.title)}”</a>`; fb.appendChild(p); }
-  fb.appendChild(askBox(() => 'Question: ' + strip(q.q) + (q.t==='mc' ? '\nOptions: ' + q.o.map(strip).join(' | ') : '') + '\nCorrect answer: ' + (q.t==='mc' ? strip(q.o[q.a]) : q.a) + '\nWorked solution: ' + q.ex.map(s => s[0] + (s[1] ? ' ' + s[1] : '')).join(' / ') + '\nThe student answered ' + (ok ? 'correctly' : 'incorrectly') + '.', !ok));
-  typeset(box);
-  const chk = $('#chk'); chk.textContent = 'Continue'; chk.disabled = false; chk.className = ok ? 'btn y' : 'btn';
-  chk.onclick = () => nextQ(); chk.focus();
+function newQ(){
+ const L=lessonState;const q=L.queue[0];if(!q)return;
+ L.cur={q,checked:false,ok:null,sel:null,input:"",order:[],pool:q.t==="order"?shuffle(q.items.map((x,i)=>i)):[],
+  opts:(q.t==="mc"||q.t==="multi")?shuffle(q.o.map((x,i)=>i)):[],msel:new Set(),
+  left:q.t==="match"?shuffle(q.pairs.map((x,i)=>i)):[],right:q.t==="match"?shuffle(q.pairs.map((x,i)=>i)):[],mL:null,matched:new Set(),badFlash:null,erred:false};
+ if(L.cur.q.t==="order"&&L.cur.pool.every((v,i)=>v===i)&&L.cur.pool.length>1)L.cur.pool.reverse();
+}
+function answerText(q){
+ if(q.t==="mc")return q.o[q.a];
+ if(q.t==="multi")return q.a.length?q.a.map(i=>q.o[i]).join("<br>"):"None of them";
+ if(q.t==="tf")return q.a?"True":"False";
+ if(q.t==="num")return String(+q.a.toFixed(4))+(q.tol?` <span style="font-weight:600">(±${q.tol})</span>`:"");
+ if(q.t==="fill")return esc(q.a[0]);
+ if(q.t==="order")return q.items.map(esc).join(" → ");
+ if(q.t==="match")return q.pairs.map(p=>esc(p[0])+" = "+esc(p[1])).join("<br>");
+ return "";
+}
+function canCheck(){
+ const c=lessonState.cur,q=c.q;
+ if(q.t==="multi")return true;
+ if(q.t==="mc"||q.t==="tf")return c.sel!==null;
+ if(q.t==="num"||q.t==="fill")return c.input.trim()!=="";
+ if(q.t==="order")return c.order.length===q.items.length;
+ return false;
+}
+function check(){
+ const L=lessonState,c=L.cur,q=c.q;let ok=false;
+ if(q.t==="mc")ok=c.sel===q.a;
+ else if(q.t==="multi")ok=c.msel.size===q.a.length&&q.a.every(i=>c.msel.has(i));
+ else if(q.t==="tf")ok=c.sel===q.a;
+ else if(q.t==="num"){ok=numOk(q,c.input);}
+ else if(q.t==="fill")ok=q.a.some(a=>norm(a)===norm(c.input)||norm(a).replace(/\s/g,"")===norm(c.input).replace(/\s/g,""));
+ else if(q.t==="order")ok=c.order.every((v,i)=>v===i);
+ else if(q.t==="match")ok=!c.erred;
+ grade(ok);
+}
+function grade(ok){
+ const L=lessonState,c=L.cur,q=c.q;
+ if(L.mode==="test"){S.answered++;if(ok){S.correct++;delete S.mistakes[q.id];}else{S.mistakes[q.id]=(S.mistakes[q.id]||0)+1;}
+  L.log.push({q,ok,given:givenText(c)});L.queue.shift();L.cleared++;save();
+  if(!L.queue.length){finishTest();return;}newQ();render();return;}
+ c.checked=true;c.ok=ok;S.answered++;
+ if(ok){S.correct++;L.xp+=2;if(L.mode==="mistakes"){delete S.mistakes[q.id];}}
+ else{L.mistakes++;S.mistakes[q.id]=(S.mistakes[q.id]||0)+1;if(L.mode==="lesson")loseHeart();}
+ save();render();
+}
+function cont(){
+ const L=lessonState,c=L.cur;
+ const q=L.queue.shift();
+ if(c.ok){L.cleared++;}
+ else{L.queue.push(q);}
+ if(L.mode==="lesson"&&S.hearts<=0&&!c.ok){lessonState=null;render();outOfHearts(true);return;}
+ if(!L.queue.length){finish();return;}
+ newQ();render();
 }
 function finish(){
-  const pct = Math.round(L.firstRight / L.total * 100);
-  S.xp += L.xp; markDay();
-  if (L.kind === 'lesson') { const prev = S.lessons[L.l.id]; S.lessons[L.l.id] = {best: Math.max(pct, prev ? prev.best : 0), at: Date.now()}; }
-  save(); header();
-  const idx = L.kind === 'lesson' ? LESSONS.indexOf(L.l) : -1; const nxt = idx >= 0 ? LESSONS[idx+1] : null;
-  const dayEnd = nxt && nxt.day !== L.l.day;
-  app.innerHTML = `<div class="done"><p class="lead" style="margin:0">${esc(L.l.title)}${dayEnd ? ` — Day ${L.l.day+1} complete!` : ''}</p>
-   <div class="big">${pct}%</div><p>right on the first try · <b>+${L.xp} XP</b></p>
-   ${pct < 70 && L.kind === 'lesson' ? '<p class="hist">Under 70%: reread the lesson card and redo it before moving on.</p>' : ''}
-   <div class="actions" style="justify-content:center">
-    ${nxt ? `<button class="btn y" data-go="l-${nxt.id}">Next: ${esc(nxt.title)}</button>` : allDone() ? `<button class="btn y" data-go="test-A">Start Practice Test A</button>` : ''}
-    ${L.kind === 'lesson' ? `<button class="btn ghost" data-go="l-${L.l.id}" data-re="1">Redo lesson</button>` : ''}
-    <button class="btn ghost" data-go="home">Back to the path</button></div></div>`;
+ const L=lessonState;let bonus=0;
+ if(L.mode==="lesson"){
+  const perfect=L.mistakes===0;bonus=10+(perfect?5:0);
+  const prev=S.done[L.lesson.id];
+  S.done[L.lesson.id]={perfect:perfect||(prev&&prev.perfect)||false,t:Date.now()};
+ } else {bonus=5;refreshHearts();if(S.hearts<MAXH){S.hearts++;if(S.hearts>=MAXH)S.heartTs=Date.now();}}
+ L.xp+=bonus;addXp(L.xp);bumpStreak();save();
+ L.phase="done";render();confetti();
 }
-
-/* ---------- PRACTICE TEST ---------- */
-let T = null, tick = null;
-function startTest(id){
-  const t = TBY[id]; if (!t) return go('home');
-  if (!(allDone() || S.unlockTests)) { app.innerHTML = `<div class="card" style="margin-top:24px"><h2>${esc(t.title)} is locked</h2><p>Finish all lessons first, or unlock the tests early from the path.</p><button class="btn" data-go="home">Back</button></div>`; return; }
-  const hist = S.tests[id] || [];
-  app.innerHTML = `<div class="card" style="margin-top:24px"><h2>${esc(t.title)}</h2>
-   <p>${t.qs.length} exam-style questions from all chapters. 90 minutes. Use your slides, the cheat sheet, a calculator and RStudio — like the real exam. Answers and worked solutions appear after you submit.</p>
-   ${hist.length ? `<p class="hist">Previous attempts: ${hist.map(h => h.pct + '% (' + new Date(h.at).toLocaleDateString() + ')').join(' · ')}</p>` : ''}
-   <div class="actions"><button class="btn y" id="begin">Start the clock</button><button class="btn ghost" data-go="home">Back</button></div></div>`;
-  $('#begin').onclick = () => runTest(t);
+function confetti(){const c=document.createElement("div");c.className="confetti";const cols=["#58cc02","#1cb0f6","#ffc800","#ff4b4b","#ce82ff"];for(let i=0;i<40;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.6+"s";c.appendChild(p);}document.body.appendChild(c);setTimeout(()=>c.remove(),2800);}
+function outOfHearts(mid){
+ refreshHearts();const ms=REGEN-((Date.now()-S.heartTs)%REGEN);
+ const m=modal(`<div class="center"><div class="hearts-row">${Array.from({length:MAXH},()=>ICON.heartOff).join("")}</div><h2 style="margin:6px 0">${mid?"Out of hearts!":"No hearts left"}</h2><p style="color:var(--muted);font-weight:600">Next heart in ${Math.ceil(ms/60000)} min. Practice earns hearts back right away.</p></div>
+ <button class="btn blue" data-m="practice">Practice to earn hearts</button><button class="btn ghost" data-m="close">Close</button>`);
+ m.addEventListener("click",e=>{const a=e.target.closest("[data-m]");if(!a)return;m.remove();if(a.dataset.m==="practice"){view="practice";render();}});
 }
-function runTest(t){
-  T = {t, start: Date.now(), ans: {}};
-  let h = `<div class="lhead"><button class="x" data-go="home" aria-label="Leave test">✕</button><h2 style="flex:1">${esc(t.title)}</h2><span class="chip timer" id="clk">90:00</span></div>`;
-  t.qs.forEach((q, i) => { h += `<div class="tq" data-q="${i}"><div class="n">Question ${i+1} of ${t.qs.length}</div><p class="q">${q.q}</p>${qHTML(q)}</div>`; });
-  h += `<div class="actions"><button class="btn y" id="sub">Submit test</button><span class="hist" id="left"></span></div>`;
-  app.innerHTML = h; typeset(app);
-  app.querySelectorAll('.tq').forEach(el => { const i = +el.dataset.q, q = t.qs[i];
-    if (q.t === 'mc') el.querySelectorAll('.opt').forEach(b => b.onclick = () => { el.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); T.ans[i] = +b.dataset.i; left(); });
-    else el.querySelector('.numin').oninput = e => { T.ans[i] = e.target.value; left(); };
-  });
-  const left = () => { const n = t.qs.length - Object.values(T.ans).filter(v => v !== '' && v !== undefined).length; $('#left').textContent = n ? n + ' unanswered' : 'All answered'; };
-  left();
-  clearInterval(tick); tick = setInterval(() => { const el = $('#clk'); if (!el) return clearInterval(tick); const s = 5400 - Math.floor((Date.now()-T.start)/1000); const a = Math.abs(s);
-    el.textContent = (s < 0 ? '+' : '') + Math.floor(a/60) + ':' + String(a%60).padStart(2,'0'); if (s < 0) el.classList.add('y'); }, 1000);
-  $('#sub').onclick = () => { const n = t.qs.length - Object.keys(T.ans).length; if (n && !$('#sub').dataset.sure) { $('#sub').dataset.sure = 1; $('#sub').textContent = `Submit with ${n} blank?`; return; } grade(); };
+function renderLesson(){
+ const L=lessonState,app=$("#app");
+ const pct=(L.phase==="done"||L.phase==="testdone")?100:L.phase==="theory"?0:(L.cleared/L.total*100);
+ let head=`<div class="lhead"><button class="x" data-l="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${L.mode==="lesson"?`<div class="stat">${ICON.heart}<span style="color:var(--red)">${S.hearts}</span></div>`:L.mode==="test"&&L.phase==="q"?`<span class="tclock" id="tclock">${clock()}</span>`:""}</div>`;
+ let body="",foot="";
+ if(L.phase==="theory"){
+  const t=L.theory[L.tIdx];
+  const ls=L.lesson;
+  body=`<div class="qtype">${ICON.book.replace("<svg","<svg style='width:16px;height:16px;vertical-align:-3px'")} Quick theory</div><div class="theory"><h3>${t[0]}</h3>${t[1]}${ls&&ls.video?`<div><a class="vid" href="${esc(ls.video)}" target="_blank" rel="noopener">▶ Watch a video on this</a></div><div class="slides">Slides: ${esc(ls.slides)}</div>`:""}</div><div class="tdots">${L.theory.map((_,i)=>`<i class="${i===L.tIdx?"on":""}"></i>`).join("")}</div>`;
+  foot=`<div class="lfoot"><button class="btn" data-l="tnext">${L.tIdx<L.theory.length-1?"Continue":"Start questions"}</button></div>`;
+ } else if(L.phase==="testdone"){
+  body=`<div class="center"><div class="big">${L.pct>=80?"🏆":L.pct>=60?"💪":"📚"}</div><h2>${esc(L.test.title)}</h2>
+  <p style="color:var(--muted);font-weight:600">${L.right} of ${L.total} correct · ${Math.floor(L.secs/60)} min · ${L.pct>=80?"Exam-ready on this set.":L.pct>=60?"Close – review the wrong ones below.":"Revisit the lessons behind the wrong answers, then retake."}</p>
+  <div class="res"><div><small>XP earned</small><b>+${L.xp}</b></div><div><small>Score</small><b>${L.pct}%</b></div></div></div>
+  ${L.log.map((x,i)=>`<div class="rv ${x.ok?"ok":"bad"}"><div class="h">Question ${i+1} · ${x.ok?"correct":"wrong"}</div><div class="qq">${x.q.q}</div>${x.ok?"":`<div>Your answer: <b>${x.given}</b></div><div>Correct: <b>${answerText(x.q)}</b></div>${x.q.e}`}</div>`).join("")}`;
+  foot=`<div class="lfoot"><button class="btn" data-l="exit">Continue</button></div>`;
+ } else if(L.phase==="done"){
+  const acc=Math.round(L.total/(L.total+L.mistakes)*100);
+  body=`<div class="center"><div class="big">${L.mistakes===0?"🏆":"🎉"}</div><h2>${L.mode==="lesson"?(L.mistakes===0?"Perfect lesson!":"Lesson complete!"):"Practice complete!"}</h2>
+  <p style="color:var(--muted);font-weight:600">${L.mode==="lesson"?esc(L.lesson.title):"+1 heart restored"}</p>
+  <div class="res"><div><small>XP earned</small><b>+${L.xp}</b></div><div><small>Accuracy</small><b>${acc}%</b></div></div></div>`;
+  foot=`<div class="lfoot"><button class="btn" data-l="exit">Continue</button></div>`;
+ } else {
+  const c=L.cur,q=c.q;
+  const label=L.mode==="test"?`Question ${L.cleared+1} of ${L.total}`:{multi:"Select all that apply",mc:"Choose the answer",tf:"True or false?",match:"Tap the matching pairs",num:"Calculate",fill:"Type the answer",order:"Put in the right order"}[q.t];
+  body=`<div class="qtype">${L.mode!=="lesson"&&q.lesson?esc(q.lesson.title)+" · ":""}${label}</div><p class="qtext">${q.q}</p>`;
+  if(q.t==="mc"){
+   body+=`<div class="opts">${c.opts.map(i=>{let cl="";if(c.checked){if(i===q.a)cl="ok";else if(i===c.sel)cl="bad";}else if(i===c.sel)cl="sel";return `<button class="opt ${cl}" data-o="${i}" ${c.checked?"disabled":""}>${q.o[i]}</button>`;}).join("")}</div>`;
+  } else if(q.t==="multi"){
+   body+=`<div class="opts">${c.opts.map(i=>{const on=c.msel.has(i),right=q.a.includes(i);let cl="";if(c.checked){if(right)cl="ok";else if(on)cl="bad";}else if(on)cl="sel";return `<button class="opt multi ${cl}" data-ms="${i}" ${c.checked?"disabled":""}><span class="box">${(c.checked?right:on)?"✓":""}</span>${q.o[i]}</button>`;}).join("")}</div><div class="unit-note">All can be correct – or none. Nothing selected means “none”.</div>`;
+  } else if(q.t==="tf"){
+   body+=`<div class="opts tf">${[true,false].map(v=>{let cl="";if(c.checked){if(v===q.a)cl="ok";else if(v===c.sel)cl="bad";}else if(v===c.sel)cl="sel";return `<button class="opt ${cl}" data-tf="${v}" ${c.checked?"disabled":""}>${v?"True":"False"}</button>`;}).join("")}</div>`;
+  } else if(q.t==="match"){
+   const col=(arr,side)=>arr.map(i=>{const done=c.matched.has(i);let cl=done?"done":"";if(!done&&side==="l"&&c.mL===i)cl="sel";if(c.badFlash&&c.badFlash[side]===i)cl="bad";return `<button class="opt ${cl}" data-m${side}="${i}" ${done||c.checked?"disabled":""}>${esc(q.pairs[i][side==="l"?0:1])}</button>`;}).join("");
+   body+=`<div class="match"><div class="col">${col(c.left,"l")}</div><div class="col">${col(c.right,"r")}</div></div>`;
+  } else if(q.t==="num"||q.t==="fill"){
+   body+=`<input class="inp" id="ans" ${q.t==="num"?'inputmode="decimal"':'autocapitalize="off" autocomplete="off" spellcheck="false"'} placeholder="${q.t==="num"?"Your number":"Your answer"}" value="${esc(c.input)}" ${c.checked?"disabled":""}>${q.t==="num"?`<div class="unit-note">Decimals like 0.25, 0,25, 1/4 or 25% all work.</div>`:""}`;
+  } else if(q.t==="order"){
+   body+=`<div class="ord-slots">${c.order.map((i,k)=>`<button class="opt ${c.checked?(i===k?"ok":"bad"):""}" data-ou="${k}" ${c.checked?"disabled":""}><span class="n">${k+1}</span>${esc(q.items[i])}</button>`).join("")||`<div style="color:#afafaf;font-size:14px;padding:18px 0">Tap items below in order</div>`}</div>
+   <div class="ord-pool">${c.pool.filter(i=>!c.order.includes(i)).map(i=>`<button class="opt" data-op="${i}" ${c.checked?"disabled":""}>${esc(q.items[i])}</button>`).join("")}</div>`;
+  }
+  if(c.checked){
+   foot=`<div class="lfoot ${c.ok?"ok":"bad"}"><div class="fb-t">${c.ok?["Nice!","Correct!","Great job!","Spot on!"][Math.floor(Math.random()*4)]:"Not quite"}</div>${c.ok?"":`<div class="fb-a"><b>Correct answer:</b><br>${answerText(q)}</div>`}<div class="fb-e">${q.e||""}</div><button class="btn ${c.ok?"":"red"}" data-l="cont">Continue</button></div>`;
+  } else if(q.t==="match"){
+   foot=`<div class="lfoot"><button class="btn" disabled>Match all pairs</button></div>`;
+  } else {
+   foot=`<div class="lfoot"><button class="btn" data-l="check" ${canCheck()?"":"disabled"}>${L.mode==="test"?(L.queue.length>1?"Next":"Finish test"):"Check"}</button>${L.mode==="test"?`<button class="btn ghost" style="margin-top:10px" data-l="skip">Skip</button>`:""}</div>`;
+  }
+ }
+ app.innerHTML=`<div class="lesson"><div class="in">${head}<div class="lbody">${body}</div>${foot}</div></div>`;
+ const inp=$("#ans");
+ typeset();
+ if(L.mode==="test"){clearInterval(renderLesson.tk);renderLesson.tk=setInterval(()=>{const el=document.getElementById("tclock");if(!el||!lessonState||lessonState.mode!=="test"){clearInterval(renderLesson.tk);return;}el.textContent=clock();},1000);}
+ if(inp&&lessonState.cur&&!lessonState.cur.checked){inp.addEventListener("input",()=>{lessonState.cur.input=inp.value;const b=document.querySelector('[data-l="check"]');if(b)b.disabled=!canCheck();});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&canCheck())check();});
+  if(!matchMedia("(pointer:coarse)").matches)inp.focus();}
 }
-function grade(){
-  clearInterval(tick);
-  const t = T.t; let right = 0; const res = t.qs.map((q, i) => { const a = T.ans[i]; const ok = q.t === 'mc' ? a === q.a : checkNum(q, a ?? '') === true; if (ok) right++; const key = 'T-' + t.id + '#' + i; if (ok) delete S.mistakes[key]; else S.mistakes[key] = 1; return ok; });
-  const pct = Math.round(right / t.qs.length * 100), secs = Math.round((Date.now() - T.start)/1000);
-  (S.tests[t.id] = S.tests[t.id] || []).push({pct, right, at: Date.now(), secs});
-  S.xp += right * 10; markDay(); save(); header();
-  let h = `<div class="done"><p class="lead" style="margin:0">${esc(t.title)} · ${Math.floor(secs/60)} min</p><div class="big">${pct}%</div><p>${right} of ${t.qs.length} correct · <b>+${right*10} XP</b></p>
-   <p class="hist">${pct >= 80 ? 'Exam-ready on this set.' : pct >= 60 ? 'Close. Review the wrong ones below, then do the Mistakes review.' : 'Go back to the lessons behind the wrong answers, then retake.'}</p></div>`;
-  t.qs.forEach((q, i) => { const a = T.ans[i]; const yours = a === undefined || a === '' ? '—' : q.t === 'mc' ? q.o[a] : esc(a);
-    h += `<div class="tq" data-r="${i}"><div class="n">Question ${i+1} · <span class="res ${res[i]?'ok':'no'}">${res[i] ? 'correct' : 'wrong'}</span></div><p class="q">${q.q}</p><p>Your answer: <b>${yours}</b></p>${fbHTML(q, res[i])}</div>`; });
-  const others = C.tests.filter(x => x.id !== t.id);
-  h += `<div class="actions"><button class="btn y" data-go="home">Back to the path</button>${others.map(o => `<button class="btn ghost" data-go="test-${o.id}">${esc(o.title)}</button>`).join('')}<button class="btn ghost" data-go="mistakes">Mistakes review</button></div>`;
-  app.innerHTML = h;
-  app.querySelectorAll('.tq[data-r]').forEach(el => { const q = t.qs[+el.dataset.r]; el.querySelector('.fb').appendChild(askBox(() => 'Practice-test question: ' + strip(q.q) + '\nCorrect answer: ' + (q.t==='mc' ? strip(q.o[q.a]) : q.a) + '\nWorked solution: ' + q.ex.map(s => s[0] + (s[1] ? ' ' + s[1] : '')).join(' / '), false)); });
-  typeset(app); window.scrollTo(0, 0);
-}
-
-/* ---------- routing ---------- */
-function go(h){ if (location.hash === '#' + h) route(); else location.hash = h; }
-function route(){
-  clearInterval(tick); header(); window.scrollTo(0, 0);
-  const h = location.hash.slice(1);
-  if (h.startsWith('l-')) startLesson(h.slice(2));
-  else if (h.startsWith('test-')) startTest(h.slice(5));
-  else if (h === 'mistakes') startMistakes();
-  else home();
-}
-document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) { e.preventDefault(); go(b.dataset.go); } });
-$('#home').onclick = () => go('home');
-window.addEventListener('hashchange', route);
-route();
-}
+// ---------- events ----------
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,[data-act]");if(!t)return;
+ if(t.dataset.nav){view=t.dataset.nav;render();window.scrollTo(0,0);return;}
+ if(t.dataset.lesson){const l=LESSONS.find(x=>x.id===t.dataset.lesson);if(!unlocked(l)){const p=LESSONS[l.idx-1];const m=modal(`<h2 style="margin-top:0">Locked</h2><p style="color:var(--muted);font-weight:600">Finish “${esc(p.title)}” first to unlock this lesson.</p><button class="btn" data-m="x">OK</button><button class="btn ghost" data-m="go">Open it anyway</button>`);m.addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;m.remove();if(b.dataset.m==="go")startLesson(l);});return;}
+  const done=S.done[l.id];
+  const m=modal(`<div style="color:${l.unit.color};font-size:13px;text-transform:uppercase;letter-spacing:.6px">Unit ${l.ui+1} · Lesson ${l.li+1}</div><h2 style="margin:4px 0 4px">${esc(l.title)}</h2><p style="color:var(--muted);font-weight:600;margin:0 0 8px">${l.theory.length} theory card${l.theory.length>1?"s":""} · ${l.qs.length} questions${done?" · completed":""}<br><span style="font-size:13px">Slides: ${esc(l.slides)}</span></p><button class="btn" data-m="go">${done?"Practice again +XP":"Start lesson"}</button>`);
+  m.querySelector("[data-m]").onclick=()=>{m.remove();startLesson(l);};return;}
+ if(t.dataset.test){const open=allDone()||S.unlockTests;if(!open){const m=modal(`<h2 style="margin-top:0">Locked</h2><p style="color:var(--muted);font-weight:600">Finish every lesson first – or unlock the tests early.</p><button class="btn" data-m="u">Unlock early</button><button class="btn ghost" data-m="x">Not yet</button>`);m.addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;m.remove();if(b.dataset.m==="u"){S.unlockTests=true;save();render();}});return;}
+  const tt=TESTS.find(x=>x.id===t.dataset.test);const r=(S.tests||{})[tt.id]||[];
+  const m=modal(`<div style="color:#e6a800;font-size:13px;text-transform:uppercase;letter-spacing:.6px">Practice test</div><h2 style="margin:4px 0">${esc(tt.title)}</h2><p style="color:var(--muted);font-weight:600;margin:0 0 8px">${tt.qs.length} questions · 90 min · slides, cheat sheet, calculator &amp; RStudio allowed. No feedback until the end, no hearts lost.${r.length?" Best: "+Math.max(...r.map(x=>x.pct))+"%":""}</p><button class="btn" data-m="go">Start the clock</button>`);
+  m.querySelector("[data-m]").onclick=()=>{m.remove();startTest(tt.id);};return;}
+ const act=t.dataset.act;
+ if(act==="unlock"){S.unlockTests=true;save();render();return;}
+ if(act==="export"){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const io=$("#io");(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{io.innerHTML=`<p style="margin:0;color:var(--green-d)">Copied! Paste it on your other device.</p>`;}).catch(()=>{io.innerHTML=`<textarea class="inp" readonly>${esc(code)}</textarea>`;});return;}
+ if(act==="import"){const io=$("#io");io.innerHTML=`<textarea class="inp" id="code" placeholder="Paste your progress code"></textarea><button class="btn" style="margin-top:10px" data-act="load">Load</button>`;return;}
+ if(act==="load"){try{S=Object.assign(blank(),JSON.parse(decodeURIComponent(escape(atob($("#code").value.trim())))));save();render();}catch(e){$("#io").insertAdjacentHTML("beforeend",`<p style="color:var(--red-d)">That code is not valid.</p>`);}return;}
+ if(act==="mistakes"||act==="mixed"){startPractice(act);return;}
+ if(act==="hearts"){view="practice";render();return;}
+ if(act==="reset"){const m=modal(`<h2 style="margin-top:0">Reset all progress?</h2><p style="color:var(--muted);font-weight:600">XP, streak, completed lessons, test results and mistakes will be erased.</p><button class="btn red" data-m="y">Reset</button><button class="btn ghost" data-m="n">Cancel</button>`);
+  m.addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;m.remove();if(b.dataset.m==="y"){S=blank();save();render();}});return;}
+ if(!lessonState)return;
+ const L=lessonState,c=L.cur;
+ const l=t.dataset.l;
+ if(l==="quit"){if(L.phase==="done"){lessonState=null;render();return;}const m=modal(`<h2 style="margin-top:0">Quit now?</h2><p style="color:var(--muted);font-weight:600">You'll lose ${L.mode==="test"?"this test attempt":"this lesson's progress"}.</p><button class="btn" data-m="n">Keep learning</button><button class="btn ghost" data-m="y" style="color:var(--red)">Quit</button>`);
+  m.addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;m.remove();if(b.dataset.m==="y"){lessonState=null;render();}});return;}
+ if(l==="tnext"){if(L.tIdx<L.theory.length-1)L.tIdx++;else L.phase="q";render();return;}
+ if(l==="exit"){lessonState=null;render();return;}
+ if(l==="check"){if(canCheck())check();return;}
+ if(l==="skip"){grade(false);return;}
+ if(l==="cont"){cont();return;}
+ if(!c||c.checked)return;
+ if(t.dataset.o!==undefined){c.sel=+t.dataset.o;render();return;}
+ if(t.dataset.ms!==undefined){const i=+t.dataset.ms;c.msel.has(i)?c.msel.delete(i):c.msel.add(i);render();return;}
+ if(t.dataset.tf!==undefined){c.sel=t.dataset.tf==="true";render();return;}
+ if(t.dataset.op!==undefined){c.order.push(+t.dataset.op);render();return;}
+ if(t.dataset.ou!==undefined){c.order.splice(+t.dataset.ou,1);render();return;}
+ if(t.dataset.ml!==undefined){c.mL=+t.dataset.ml;render();return;}
+ if(t.dataset.mr!==undefined){
+  if(c.mL===null)return;const r=+t.dataset.mr;
+  if(r===c.mL){c.matched.add(r);c.mL=null;
+   if(c.matched.size===c.q.pairs.length){render();setTimeout(()=>grade(!c.erred),250);return;}
+  } else {c.erred=true;c.badFlash={l:c.mL,r};const keep=c;setTimeout(()=>{if(keep.badFlash){keep.badFlash=null;if(lessonState&&lessonState.cur===keep)render();}},450);c.mL=null;}
+  render();return;}
+});
+setInterval(()=>{if(!lessonState){const h=S.hearts;refreshHearts();if(h!==S.hearts){save();render();}}},60000);
+render();
+initSync();
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+})();
 </script>
 </body>
 </html>

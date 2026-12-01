@@ -1,27 +1,27 @@
-# StatPath — Statistics & Probability exam prep
+# StatPath
 
-A Duolingo-style study app for the IMC Krems course **Statistics and Probability in Computer Science** (Chapters 1–8, OpenIntro based, R/RStudio).
+Duolingo-style app for the IMC Krems course **Statistics and Probability in Computer Science** (Chapters 1–8, OpenIntro based, R/RStudio): 5 units, 23 lessons, 138 questions, plus 3 timed practice tests (59 exam-style questions). XP, streaks, hearts, a daily goal and mistake review. Installable as a PWA and works offline.
 
-- **5 study days, 23 lessons, 138 questions**: data & summaries, probability, distributions, inference for proportions, means & regression
-- Short lesson cards with formulas, R code and a video link per topic
-- Instant feedback with step-by-step worked solutions; wrong answers come back until you get them right
-- **Mistakes review**, XP, streak and exam countdown
-- **3 timed practice tests** (90 min, 59 exam-style questions) unlock after the last lesson
-- Printable **R cheat sheet** (2 pages): [`materials/Stats_R_Cheat_Sheet.pdf`](materials/Stats_R_Cheat_Sheet.pdf)
+**Open the app:** https://pablo676897.github.io/statpath/
 
-## How to use
+## What's inside
 
-**Online:** open the GitHub Pages link of this repository (Settings → Pages, if enabled).
+- **Learn**: theory cards with formulas, R code and a video link for every topic, then questions with step-by-step worked solutions. Wrong answers come back until you get them right.
+- **Practice**: fix your mistakes, mixed review, the 3 practice tests (90 min each, results and full review at the end) and the 2-page [R cheat sheet](materials/Stats_R_Cheat_Sheet.pdf).
+- **Profile**: stats, unit progress, test scores, and a progress code to move your progress to another device.
 
-**Offline / download:**
-1. Click the green **Code** button → **Download ZIP**.
-2. Unzip it.
-3. Double-click `index.html` — it opens in your browser. An internet connection is only needed for the math rendering and fonts.
+Number answers accept `0.25`, `0,25`, `1/4` or `25%`. All numeric answers were computed by code (Python/SciPy), not typed by hand.
 
-## Your progress
+## Install on your phone
 
-Progress is saved automatically **in your browser** (nothing is uploaded). To move it to another browser or device, use **Copy progress code** at the bottom of the home page, then **Load progress code** on the other device.
+- **Android (Chrome):** open the link → menu ⋮ → *Install app*.
+- **iPhone (Safari):** open the link → Share → *Add to Home Screen*.
+
+## Use offline without installing
+
+Click **Code → Download ZIP**, unzip, and open `index.html` in your browser. (Math formulas need an internet connection the first time.)
 
 ## Notes
 
-All numeric answers were computed by code (Python/SciPy), not typed by hand. Number answers accept `0.25`, `0,25`, `1/4` or `25%`.
+- Progress is saved in the browser on each device (localStorage), so phone and PC keep separate progress. Use **Profile → Copy progress code** to move it.
+- After changing files, bump `CACHE` in `sw.js` (e.g. `statpath-v2`) so installed apps pick up the update.
