@@ -176,7 +176,8 @@ html.ios-pwa .lesson{padding-top:var(--iosgap)}
 .ck{border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;min-height:46px;font-size:19px;font-weight:800;box-shadow:0 3px 0 var(--line);font-family:inherit}
 .ck:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .ck.op{color:var(--blue)}.ck.del{color:var(--red)}
-.calc-foot{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.calc-foot{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:12px}.calc-foot .btn{padding:13px 6px;font-size:14px}
+html,body,button,input,.ck,.chip{touch-action:manipulation}
 .calc-tip{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -360,18 +361,24 @@ function openCalc(){
   <div class="calc-res" id="cres">&nbsp;</div>
   <div class="chips">${fns.map(f=>`<button class="chip" data-c="${f}">${f.replace("(","")}</button>`).join("")}</div>
   <div class="ckeys">${keys.flat().map(k=>`<button class="ck ${/^[0-9.]$/.test(k)?"":"op"} ${k==="C"||k==="⌫"?"del":""}" data-c="${k}">${k}</button>`).join("")}</div>
-  <div class="calc-foot"><button class="btn ghost" data-c="=">=</button><button class="btn" data-c="use">Use result</button></div>
+  <div class="calc-foot"><button class="btn red" data-c="C">Erase all</button><button class="btn ghost" data-c="=">=</button><button class="btn" data-c="use">Use result</button></div>
   <p class="calc-tip">Use <b>.</b> for decimals and <b>,</b> between function arguments. <b>ans</b> = last result.</p></div>`);
  const inp=m.querySelector("#cexpr"),res=m.querySelector("#cres");
  const live=()=>{CALC.expr=inp.value;if(!inp.value.trim()){res.innerHTML="&nbsp;";res.className="calc-res";CALC.last=null;return;}
   try{const v=CM.evaluate(inp.value,CALC.ans);if(typeof v!=="number"||isNaN(v))throw Error("not a number");CALC.last=v;res.textContent="= "+fmtNum(v);res.className="calc-res ok";}
   catch(e){CALC.last=null;res.textContent=e.message;res.className="calc-res err";}};
  const ins=t=>{const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??inp.value.length;inp.value=inp.value.slice(0,a)+t+inp.value.slice(b);const c=a+t.length;inp.setSelectionRange(c,c);live();};
+ const back=()=>{const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;if(b>a){inp.value=inp.value.slice(0,a)+inp.value.slice(b);inp.setSelectionRange(a,a);}else if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);inp.setSelectionRange(a-1,a-1);}live();};
+ const bk=m.querySelector('.ck[data-c="⌫"]');let hold=null,rep=null;
+ const stop=()=>{clearTimeout(hold);clearInterval(rep);hold=rep=null;};
+ bk.addEventListener("pointerdown",e=>{e.preventDefault();m._held=true;back();hold=setTimeout(()=>{rep=setInterval(back,70);},380);});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>bk.addEventListener(ev,stop));
+ bk.addEventListener("contextmenu",e=>e.preventDefault());
  inp.addEventListener("input",live);
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();m.querySelector('[data-c="="]').click();}});
  m.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;e.stopPropagation();const k=b.dataset.c;
   if(k==="C"){inp.value="";live();}
-  else if(k==="⌫"){const a=inp.selectionStart??inp.value.length;if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);inp.setSelectionRange(a-1,a-1);}live();}
+  else if(k==="⌫"){if(!m._held)back();m._held=false;}
   else if(k==="√")ins("sqrt(");else if(k==="x²")ins("^2");else if(k==="lower.tail=FALSE")ins(", lower.tail=FALSE");
   else if(k==="="){live();if(CALC.last!==null){CALC.ans=CALC.last;inp.value=fmtNum(CALC.last);inp.setSelectionRange(inp.value.length,inp.value.length);live();}}
   else if(k==="use"){live();if(CALC.last===null)return;CALC.ans=CALC.last;const a=document.getElementById("ans");
@@ -501,7 +508,7 @@ function finishTest(){
  S.tests=S.tests||{};(S.tests[L.test.id]=S.tests[L.test.id]||[]).push({pct,right,at:Date.now(),secs});
  L.xp=right*2+10;addXp(L.xp);bumpStreak();save();L.phase="testdone";L.pct=pct;L.right=right;L.secs=secs;render();if(pct>=80)confetti();
 }
-function newQ(){
+function newQ(){CALC.expr="";CALC.last=null;CALC.ans=0;
  const L=lessonState;const q=L.queue[0];if(!q)return;
  L.cur={q,checked:false,ok:null,sel:null,input:"",order:[],pool:q.t==="order"?shuffle(q.items.map((x,i)=>i)):[],
   opts:(q.t==="mc"||q.t==="multi")?shuffle(q.o.map((x,i)=>i)):[],msel:new Set(),
