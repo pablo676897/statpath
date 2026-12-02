@@ -11,7 +11,7 @@ Duolingo-style app for the IMC Krems course **Statistics and Probability in Comp
 - **Dark mode**: tap 🌙 in the top bar, or choose Light / Dark / Auto in Profile → Appearance.
 - **Profile**: stats, unit progress, test scores, and a progress code to move your progress to another device.
 
-Number answers accept `0.25`, `0,25`, `1/4` or `25%`. All numeric answers were computed by code (Python/SciPy), not typed by hand.
+Number questions have a 🧮 **calculator** (keypad plus R functions like `pnorm`, `qnorm`, `pt`, `qt`, `dbinom`, `pbinom`, `dpois` with `lower.tail = FALSE`). Number answers accept `0.25`, `0,25`, `1/4` or `25%`. All numeric answers were computed by code (Python/SciPy), not typed by hand.
 
 ## Install on your phone
 
